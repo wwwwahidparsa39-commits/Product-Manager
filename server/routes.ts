@@ -1,16 +1,65 @@
 import type { Express } from "express";
-import { createServer, type Server } from "http";
+import type { Server } from "http";
 import { storage } from "./storage";
+import { api } from "@shared/routes";
+import { z } from "zod";
 
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
-  // put application routes here
-  // prefix all routes with /api
+  // API Routes
+  app.get(api.products.list.path, async (req, res) => {
+    const products = await storage.getProducts();
+    res.json(products);
+  });
 
-  // use storage to perform CRUD operations on the storage interface
-  // e.g. storage.insertUser(user) or storage.getUserByUsername(username)
+  app.post(api.products.create.path, async (req, res) => {
+    try {
+      const input = api.products.create.input.parse(req.body);
+      const product = await storage.createProduct(input);
+      res.status(201).json(product);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({
+          message: err.errors[0].message,
+        });
+      }
+      throw err;
+    }
+  });
+
+  app.delete(api.products.delete.path, async (req, res) => {
+    await storage.deleteProduct(Number(req.params.id));
+    res.status(204).send();
+  });
+
+  // Seed Data
+  await seedDatabase();
 
   return httpServer;
+}
+
+async function seedDatabase() {
+  const existing = await storage.getProducts();
+  if (existing.length === 0) {
+    await storage.createProduct({
+      title: "Premium VPN 1 Month",
+      description: "High speed, unlimited bandwidth, supports 5 devices.",
+      price: 150000,
+      image: "https://images.unsplash.com/photo-1563013544-824ae1b704d3?auto=format&fit=crop&q=80&w=1000",
+    });
+    await storage.createProduct({
+      title: "Spotify Premium",
+      description: "Ad-free music listening, play offline, unlimited skips.",
+      price: 90000,
+      image: "https://images.unsplash.com/photo-1614680376593-902f74cf0d41?auto=format&fit=crop&q=80&w=1000",
+    });
+    await storage.createProduct({
+      title: "Netflix 4K UHD",
+      description: "Watch on 4 screens at once. Ultra HD available.",
+      price: 250000,
+      image: "https://images.unsplash.com/photo-1574375927938-d5a98e8ffe85?auto=format&fit=crop&q=80&w=1000",
+    });
+  }
 }

@@ -1,21 +1,26 @@
-import { Card, CardContent } from "@/components/ui/card";
-import { AlertCircle } from "lucide-react";
+import { Link } from "wouter";
+import { Button } from "@/components/ui/button";
+import { Ghost } from "lucide-react";
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-gray-50">
-      <Card className="w-full max-w-md mx-4">
-        <CardContent className="pt-6">
-          <div className="flex mb-4 gap-2">
-            <AlertCircle className="h-8 w-8 text-red-500" />
-            <h1 className="text-2xl font-bold text-gray-900">404 Page Not Found</h1>
-          </div>
+    <div className="flex flex-col items-center justify-center min-h-[80vh] text-center px-4">
+      <div className="relative">
+        <div className="absolute inset-0 bg-cyan-500/20 blur-[60px] rounded-full animate-pulse" />
+        <Ghost className="w-32 h-32 text-slate-700 relative z-10" />
+      </div>
+      
+      <h1 className="text-9xl font-black text-slate-800/50 mt-4 mb-8">404</h1>
+      <h2 className="text-2xl font-bold text-white mb-4">صفحه مورد نظر پیدا نشد</h2>
+      <p className="text-slate-400 mb-8 max-w-sm">
+        متاسفانه صفحه‌ای که به دنبال آن هستید وجود ندارد یا حذف شده است.
+      </p>
 
-          <p className="mt-4 text-sm text-gray-600">
-            Did you forget to add the page to the router?
-          </p>
-        </CardContent>
-      </Card>
+      <Link href="/">
+        <Button size="lg" className="bg-cyan-500 text-black hover:bg-cyan-400 font-bold">
+          بازگشت به صفحه اصلی
+        </Button>
+      </Link>
     </div>
   );
 }
