@@ -18,7 +18,7 @@ function AdminLogin({ onLogin }: { onLogin: () => void }) {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (pass === "1234") {
+    if (pass === "Wahid2026#$") {
       onLogin();
     } else {
       setError(true);
