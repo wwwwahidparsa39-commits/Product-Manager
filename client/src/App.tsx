@@ -1,9 +1,9 @@
 import { Switch, Route } from "wouter";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./lib/queryClient";
-import { Toaster } from "@/components/ui/toaster";
 import { Header } from "@/components/Header";
 import { useCart } from "@/hooks/use-cart";
+import { Toaster } from "react-hot-toast";
 
 import Home from "@/pages/Home";
 import Shop from "@/pages/Shop";
@@ -34,7 +34,7 @@ function AppContent() {
       <main className="container mx-auto px-4">
         <Router />
       </main>
-      <Toaster />
+      <Toaster position="top-right" />
       <footer className="border-t border-slate-900 mt-20 py-8 text-center">
         <div className="container mx-auto px-4">
           <h2 className="text-2xl font-black text-white mb-2">Premium Land</h2>

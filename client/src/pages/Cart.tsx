@@ -5,6 +5,7 @@ import { Minus, Plus, Trash2, ArrowRight, ExternalLink } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { formatCurrency } from "@/lib/utils";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import toast from "react-hot-toast";
 
 export default function Cart() {
   const { cart, updateQty, removeFromCart, total, clearCart } = useCart();
@@ -136,7 +137,18 @@ export default function Cart() {
               href="https://t.me/permumland" 
               target="_blank" 
               rel="noreferrer"
-              onClick={clearCart}
+              onClick={() => {
+                clearCart();
+                toast.success("سفارش شما ثبت شد. در حال هدایت به تلگرام...", {
+                  duration: 4000,
+                  style: {
+                    borderRadius: '12px',
+                    background: '#0f172a',
+                    color: '#fff',
+                    border: '1px solid #1e293b'
+                  }
+                });
+              }}
               className="w-full"
             >
               <Button className="w-full h-12 rounded-xl bg-[#229ED9] hover:bg-[#1e8qb4] text-white font-bold text-lg gap-2">

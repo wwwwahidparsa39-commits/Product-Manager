@@ -4,11 +4,25 @@ import { useCart } from "@/hooks/use-cart";
 import { ProductCard } from "@/components/ProductCard";
 import { Search, Loader2, PackageOpen } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import toast from "react-hot-toast";
 
 export default function Shop() {
   const { data: products, isLoading, error } = useProducts();
   const { addToCart } = useCart();
   const [search, setSearch] = useState("");
+
+  const handleAddToCart = (product: any) => {
+    addToCart(product);
+    toast.success("به سبد خرید اضافه شد", {
+      icon: '🛒',
+      style: {
+        borderRadius: '12px',
+        background: '#0f172a',
+        color: '#fff',
+        border: '1px solid #1e293b'
+      },
+    });
+  };
 
   const filteredProducts = products?.filter(p => 
     p.title.toLowerCase().includes(search.toLowerCase()) || 
@@ -54,7 +68,7 @@ export default function Shop() {
             <ProductCard 
               key={product.id} 
               product={product} 
-              onAddToCart={addToCart} 
+              onAddToCart={handleAddToCart} 
             />
           ))}
         </div>

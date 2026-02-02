@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { formatCurrency } from "@/lib/utils";
 import { insertProductSchema } from "@shared/schema";
+import toast from "react-hot-toast";
 
 // Login Component
 function AdminLogin({ onLogin }: { onLogin: () => void }) {
@@ -78,10 +79,29 @@ export default function Admin() {
   });
 
   const onSubmit = (data: z.infer<typeof formSchema>) => {
-    createMutation.mutate(data, {
-      onSuccess: () => {
-        form.reset();
-      },
+    const promise = new Promise((resolve, reject) => {
+      createMutation.mutate(data, {
+        onSuccess: () => {
+          form.reset();
+          resolve(true);
+        },
+        onError: (err) => {
+          reject(err);
+        }
+      });
+    });
+
+    toast.promise(promise, {
+      loading: 'در حال ثبت محصول...',
+      success: 'محصول جدید با موفقیت اضافه شد',
+      error: 'خطا در ثبت محصول',
+    }, {
+      style: {
+        borderRadius: '12px',
+        background: '#0f172a',
+        color: '#fff',
+        border: '1px solid #1e293b'
+      }
     });
   };
 
@@ -211,7 +231,25 @@ export default function Admin() {
                       size="icon"
                       onClick={() => {
                         if (confirm('آیا از حذف این محصول اطمینان دارید؟')) {
-                          deleteMutation.mutate(product.id);
+                          const promise = new Promise((resolve, reject) => {
+                            deleteMutation.mutate(product.id, {
+                              onSuccess: () => resolve(true),
+                              onError: (err) => reject(err),
+                            });
+                          });
+                          
+                          toast.promise(promise, {
+                            loading: 'در حال حذف...',
+                            success: 'محصول حذف شد',
+                            error: 'خطا در حذف محصول',
+                          }, {
+                            style: {
+                              borderRadius: '12px',
+                              background: '#0f172a',
+                              color: '#fff',
+                              border: '1px solid #1e293b'
+                            }
+                          });
                         }
                       }}
                       disabled={deleteMutation.isPending}
