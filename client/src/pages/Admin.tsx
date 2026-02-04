@@ -78,12 +78,14 @@ function AnnouncementManager() {
     },
   });
 
-  const onSubmit = (data: z.infer<typeof insertAnnouncementSchema>) => {
-    toast.promise(createMutation.mutateAsync(data), {
-      loading: 'در حال ثبت اعلان...',
-      success: 'اعلان با موفقیت ثبت شد',
-      error: 'خطا در ثبت اعلان',
-    });
+  const onSubmit = async (data: z.infer<typeof insertAnnouncementSchema>) => {
+    try {
+      await createMutation.mutateAsync(data);
+      form.reset(); // Reset form after success
+      toast.success('اعلان با موفقیت ثبت شد');
+    } catch (error) {
+      toast.error('خطا در ثبت اعلان');
+    }
   };
 
   const previewUrl = form.watch("imageUrl");
@@ -97,7 +99,13 @@ function AnnouncementManager() {
         </h2>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <form 
+            onSubmit={(e) => {
+              e.preventDefault();
+              form.handleSubmit(onSubmit)(e);
+            }} 
+            className="space-y-4"
+          >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <FormField
                 control={form.control}
@@ -315,31 +323,14 @@ export default function Admin() {
     },
   });
 
-  const onSubmit = (data: z.infer<typeof formSchema>) => {
-    const promise = new Promise((resolve, reject) => {
-      createMutation.mutate(data, {
-        onSuccess: () => {
-          form.reset();
-          resolve(true);
-        },
-        onError: (err) => {
-          reject(err);
-        }
-      });
-    });
-
-    toast.promise(promise, {
-      loading: 'در حال ثبت محصول...',
-      success: 'محصول جدید با موفقیت اضافه شد',
-      error: 'خطا در ثبت محصول',
-    }, {
-      style: {
-        borderRadius: '12px',
-        background: '#0f172a',
-        color: '#fff',
-        border: '1px solid #1e293b'
-      }
-    });
+  const onSubmit = async (data: z.infer<typeof formSchema>) => {
+    try {
+      await createMutation.mutateAsync(data);
+      form.reset();
+      toast.success('محصول جدید با موفقیت اضافه شد');
+    } catch (error) {
+      toast.error('خطا در ثبت محصول');
+    }
   };
 
   if (!isAuthenticated) {
@@ -376,7 +367,13 @@ export default function Admin() {
               </h2>
 
               <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                <form 
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    form.handleSubmit(onSubmit)(e);
+                  }} 
+                  className="space-y-4"
+                >
                   <FormField
                     control={form.control}
                     name="title"
