@@ -34,6 +34,49 @@ export async function registerRoutes(
     res.status(204).send();
   });
 
+  // Announcements Routes
+  app.get(api.announcements.list.path, async (req, res) => {
+    const announcements = await storage.getAnnouncements();
+    res.json(announcements);
+  });
+
+  app.get(api.announcements.active.path, async (req, res) => {
+    const announcements = await storage.getActiveAnnouncements();
+    res.json(announcements);
+  });
+
+  app.post(api.announcements.create.path, async (req, res) => {
+    try {
+      const input = api.announcements.create.input.parse(req.body);
+      const announcement = await storage.createAnnouncement(input);
+      res.status(201).json(announcement);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0].message });
+      }
+      throw err;
+    }
+  });
+
+  app.patch(api.announcements.update.path, async (req, res) => {
+    try {
+      const input = api.announcements.update.input.parse(req.body);
+      const announcement = await storage.updateAnnouncement(Number(req.params.id), input);
+      if (!announcement) return res.status(404).json({ message: "Announcement not found" });
+      res.json(announcement);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({ message: err.errors[0].message });
+      }
+      throw err;
+    }
+  });
+
+  app.delete(api.announcements.delete.path, async (req, res) => {
+    await storage.deleteAnnouncement(Number(req.params.id));
+    res.status(204).send();
+  });
+
   // Seed Data
   await seedDatabase();
 

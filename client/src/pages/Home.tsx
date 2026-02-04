@@ -1,13 +1,19 @@
 import { Link } from "wouter";
 import { ArrowLeft, Star, ShieldCheck, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Announcements } from "@/components/Announcements";
 
 export default function Home() {
   return (
-    <div className="flex flex-col items-center justify-center min-h-[calc(100vh-80px)] py-20 text-center relative overflow-hidden">
+    <div className="flex flex-col items-center justify-center min-h-[calc(100vh-80px)] py-12 text-center relative overflow-hidden">
       
       {/* Background Elements */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-cyan-500/20 rounded-full blur-[120px] -z-10 animate-pulse" />
+
+      {/* Announcements Section */}
+      <div className="w-full max-w-5xl px-4 animate-in fade-in slide-in-from-top-4 duration-1000">
+        <Announcements />
+      </div>
 
       {/* Hero Badge */}
       <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-900/50 border border-slate-800 text-cyan-400 text-sm font-medium mb-8 animate-float">

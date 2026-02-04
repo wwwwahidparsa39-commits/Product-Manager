@@ -4,6 +4,7 @@ import { queryClient } from "./lib/queryClient";
 import { Header } from "@/components/Header";
 import { useCart } from "@/hooks/use-cart";
 import { Toaster } from "react-hot-toast";
+import { ThemeProvider } from "@/contexts/ThemeContext";
 
 import Home from "@/pages/Home";
 import Shop from "@/pages/Shop";
@@ -50,7 +51,9 @@ function AppContent() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <AppContent />
+      <ThemeProvider>
+        <AppContent />
+      </ThemeProvider>
     </QueryClientProvider>
   );
 }

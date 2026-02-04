@@ -3,14 +3,251 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useProducts, useCreateProduct, useDeleteProduct } from "@/hooks/use-products";
-import { Lock, LogOut, Trash2, Plus, Loader2 } from "lucide-react";
+import { Lock, LogOut, Trash2, Plus, Loader2, Megaphone, CheckCircle2, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { formatCurrency } from "@/lib/utils";
-import { insertProductSchema } from "@shared/schema";
+import { insertProductSchema, insertAnnouncementSchema, Announcement } from "@shared/schema";
+import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { api } from "@shared/routes";
 import toast from "react-hot-toast";
+
+// Announcement Management Component
+function AnnouncementManager() {
+  const queryClient = useQueryClient();
+  const { data: announcements, isLoading } = useQuery<Announcement[]>({
+    queryKey: [api.announcements.list.path],
+  });
+
+  const createMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const res = await fetch(api.announcements.create.path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error("Failed to create");
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [api.announcements.list.path] });
+      queryClient.invalidateQueries({ queryKey: [api.announcements.active.path] });
+      form.reset();
+    },
+  });
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: number) => {
+      await fetch(api.announcements.delete.path.replace(":id", String(id)), {
+        method: "DELETE",
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [api.announcements.list.path] });
+      queryClient.invalidateQueries({ queryKey: [api.announcements.active.path] });
+    },
+  });
+
+  const toggleMutation = useMutation({
+    mutationFn: async ({ id, isActive }: { id: number; isActive: boolean }) => {
+      const res = await fetch(api.announcements.update.path.replace(":id", String(id)), {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isActive }),
+      });
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [api.announcements.list.path] });
+      queryClient.invalidateQueries({ queryKey: [api.announcements.active.path] });
+    },
+  });
+
+  const form = useForm<z.infer<typeof insertAnnouncementSchema>>({
+    resolver: zodResolver(insertAnnouncementSchema),
+    defaultValues: {
+      title: "",
+      description: "",
+      imageUrl: "",
+      buttonText: "",
+      buttonLink: "",
+      isActive: true,
+      order: 0,
+    },
+  });
+
+  const onSubmit = (data: z.infer<typeof insertAnnouncementSchema>) => {
+    toast.promise(createMutation.mutateAsync(data), {
+      loading: 'در حال ثبت اعلان...',
+      success: 'اعلان با موفقیت ثبت شد',
+      error: 'خطا در ثبت اعلان',
+    });
+  };
+
+  const previewUrl = form.watch("imageUrl");
+
+  return (
+    <div className="space-y-8">
+      <div className="p-6 rounded-3xl bg-slate-900 border border-slate-800">
+        <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
+          <Megaphone className="w-5 h-5 text-cyan-500" />
+          مدیریت اعلان‌ها
+        </h2>
+
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="title"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-slate-400">عنوان اعلان (اجباری)</FormLabel>
+                    <FormControl>
+                      <Input placeholder="مثلا: جشنواره زمستانه شروع شد" {...field} className="bg-slate-950 border-slate-800" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="imageUrl"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-slate-400">لینک تصویر (اجباری)</FormLabel>
+                    <FormControl>
+                      <Input placeholder="https://..." {...field} className="bg-slate-950 border-slate-800 ltr-input" dir="ltr" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            {previewUrl && previewUrl.startsWith("http") && (
+              <div className="mt-2 p-4 rounded-xl border border-slate-800 bg-slate-950 flex flex-col items-center gap-2">
+                <span className="text-xs text-slate-500">پیش‌نمایش تصویر:</span>
+                <img src={previewUrl} alt="Preview" className="h-32 rounded-lg object-cover border border-slate-800" />
+              </div>
+            )}
+
+            <FormField
+              control={form.control}
+              name="description"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel className="text-slate-400">توضیحات</FormLabel>
+                  <FormControl>
+                    <Textarea placeholder="متن اعلان..." {...field} className="bg-slate-950 border-slate-800 min-h-[80px]" />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="buttonText"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-slate-400">متن دکمه</FormLabel>
+                    <FormControl>
+                      <Input placeholder="مشاهده" {...field} value={field.value || ""} className="bg-slate-950 border-slate-800" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="buttonLink"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="text-slate-400">لینک دکمه</FormLabel>
+                    <FormControl>
+                      <Input placeholder="https://..." {...field} value={field.value || ""} className="bg-slate-950 border-slate-800 ltr-input" dir="ltr" />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            <Button 
+              type="submit" 
+              disabled={createMutation.isPending}
+              className="w-full bg-cyan-500 text-black hover:bg-cyan-400 font-bold"
+            >
+              {createMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "ثبت اعلان جدید"}
+            </Button>
+          </form>
+        </Form>
+      </div>
+
+      {/* Announcements List */}
+      <div className="rounded-3xl bg-slate-900/50 border border-slate-800 overflow-hidden">
+        <div className="p-6 border-b border-slate-800 bg-slate-900">
+          <h2 className="text-xl font-bold text-white">لیست اعلان‌ها ({announcements?.length || 0})</h2>
+        </div>
+        
+        <div className="divide-y divide-slate-800">
+          {isLoading ? (
+            <div className="p-8 text-center"><Loader2 className="w-6 h-6 animate-spin mx-auto text-cyan-500" /></div>
+          ) : announcements?.length === 0 ? (
+            <div className="p-8 text-center text-slate-500">هیچ اعلانی ثبت نشده است</div>
+          ) : (
+            announcements?.map((item) => (
+              <div key={item.id} className="p-4 flex flex-col md:flex-row items-center gap-4 hover:bg-slate-800/50 transition-colors">
+                <img src={item.imageUrl} alt="" className="w-24 h-16 rounded-lg object-cover shrink-0 border border-slate-800" />
+                
+                <div className="flex-1 min-w-0 text-right">
+                  <h3 className="font-bold text-white truncate">{item.title}</h3>
+                  <p className="text-xs text-slate-500 truncate">{item.description}</p>
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => toggleMutation.mutate({ id: item.id, isActive: !item.isActive })}
+                    className={cn(
+                      "rounded-lg gap-2",
+                      item.isActive ? "text-green-500 hover:bg-green-500/10" : "text-slate-500 hover:bg-slate-500/10"
+                    )}
+                  >
+                    {item.isActive ? <CheckCircle2 className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
+                    {item.isActive ? "فعال" : "غیرفعال"}
+                  </Button>
+
+                  <Button 
+                    variant="ghost" 
+                    size="icon"
+                    onClick={() => {
+                      if (confirm('آیا از حذف این اعلان اطمینان دارید؟')) {
+                        toast.promise(deleteMutation.mutateAsync(item.id), {
+                          loading: 'در حال حذف...',
+                          success: 'اعلان حذف شد',
+                          error: 'خطا در حذف',
+                        });
+                      }
+                    }}
+                    className="text-slate-500 hover:text-red-500 hover:bg-red-500/10"
+                  >
+                    <Trash2 className="w-5 h-5" />
+                  </Button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 // Login Component
 function AdminLogin({ onLogin }: { onLogin: () => void }) {
@@ -110,23 +347,29 @@ export default function Admin() {
   }
 
   return (
-    <div className="py-12 max-w-5xl mx-auto">
-      <div className="flex items-center justify-between mb-8">
+    <div className="py-12 max-w-7xl mx-auto px-4">
+      <div className="flex items-center justify-between mb-12">
         <h1 className="text-3xl font-black text-white">پنل مدیریت</h1>
         <Button 
           variant="outline" 
           onClick={() => setIsAuthenticated(false)}
-          className="border-red-500/20 text-red-500 hover:bg-red-500/10 hover:text-red-400"
+          className="border-red-500/20 text-red-500 hover:bg-red-500/10 hover:text-red-400 rounded-xl"
         >
           <LogOut className="w-4 h-4 ml-2" />
           خروج
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Add Product Form */}
-        <div className="lg:col-span-1">
-          <div className="sticky top-24 p-6 rounded-3xl bg-slate-900 border border-slate-800">
+      <div className="grid grid-cols-1 gap-12">
+        {/* Announcements Section */}
+        <AnnouncementManager />
+        
+        <div className="w-full h-px bg-slate-800" />
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* Add Product Form */}
+          <div className="lg:col-span-1">
+            <div className="sticky top-24 p-6 rounded-3xl bg-slate-900 border border-slate-800">
             <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
               <Plus className="w-5 h-5 text-cyan-500" />
               افزودن محصول

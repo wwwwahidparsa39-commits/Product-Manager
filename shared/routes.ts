@@ -28,6 +28,49 @@ export const api = {
       },
     },
   },
+  announcements: {
+    list: {
+      method: 'GET' as const,
+      path: '/api/announcements',
+      responses: {
+        200: z.array(z.custom<typeof announcements.$inferSelect>()),
+      },
+    },
+    active: {
+      method: 'GET' as const,
+      path: '/api/announcements/active',
+      responses: {
+        200: z.array(z.custom<typeof announcements.$inferSelect>()),
+      },
+    },
+    create: {
+      method: 'POST' as const,
+      path: '/api/announcements',
+      input: insertAnnouncementSchema,
+      responses: {
+        201: z.custom<typeof announcements.$inferSelect>(),
+        400: z.object({ message: z.string() }),
+      },
+    },
+    update: {
+      method: 'PATCH' as const,
+      path: '/api/announcements/:id',
+      input: insertAnnouncementSchema.partial(),
+      responses: {
+        200: z.custom<typeof announcements.$inferSelect>(),
+        400: z.object({ message: z.string() }),
+        404: z.object({ message: z.string() }),
+      },
+    },
+    delete: {
+      method: 'DELETE' as const,
+      path: '/api/announcements/:id',
+      responses: {
+        204: z.void(),
+        404: z.object({ message: z.string() }),
+      },
+    },
+  },
 };
 
 export function buildUrl(path: string, params?: Record<string, string | number>): string {

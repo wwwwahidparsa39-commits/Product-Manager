@@ -1,8 +1,9 @@
 import { Link, useLocation } from "wouter";
-import { ShoppingBag, Lock, Star, Menu } from "lucide-react";
+import { ShoppingBag, Lock, Star, Menu, Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { cn } from "@/lib/utils";
+import { useTheme } from "@/contexts/ThemeContext";
 
 interface HeaderProps {
   cartCount: number;
@@ -10,6 +11,7 @@ interface HeaderProps {
 
 export function Header({ cartCount }: HeaderProps) {
   const [location] = useLocation();
+  const { theme, toggleTheme } = useTheme();
 
   const navLinks = [
     { href: "/", label: "خانه" },
@@ -45,20 +47,31 @@ export function Header({ cartCount }: HeaderProps) {
     <header className="sticky top-0 z-50 w-full border-b border-cyan-900/20 bg-background/80 backdrop-blur-xl">
       <div className="container mx-auto px-4 h-20 flex items-center justify-between">
         {/* Mobile Menu */}
-        <Sheet>
-          <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" className="md:hidden text-slate-400">
-              <Menu className="w-6 h-6" />
-            </Button>
-          </SheetTrigger>
-          <SheetContent side="right" className="w-[300px] border-l-cyan-900/50 bg-slate-950">
-            <div className="flex flex-col gap-4 mt-8">
-              {navLinks.map((link) => (
-                <NavItem key={link.href} item={link} mobile />
-              ))}
-            </div>
-          </SheetContent>
-        </Sheet>
+        <div className="flex items-center gap-2 md:hidden">
+          <Sheet>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon" className="text-slate-400">
+                <Menu className="w-6 h-6" />
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="right" className="w-[300px] border-l-cyan-900/50 bg-slate-950">
+              <div className="flex flex-col gap-4 mt-8">
+                {navLinks.map((link) => (
+                  <NavItem key={link.href} item={link} mobile />
+                ))}
+              </div>
+            </SheetContent>
+          </Sheet>
+          
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={toggleTheme}
+            className="text-slate-400 hover:text-cyan-400 hover:bg-cyan-500/10 rounded-xl w-10 h-10"
+          >
+            {theme === "dark" ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+          </Button>
+        </div>
 
         {/* Logo */}
         <Link href="/" className="flex items-center gap-3 group">
@@ -78,6 +91,15 @@ export function Header({ cartCount }: HeaderProps) {
           {navLinks.map((link) => (
             <NavItem key={link.href} item={link} />
           ))}
+          
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={toggleTheme}
+            className="text-slate-400 hover:text-cyan-400 hover:bg-cyan-500/10 rounded-xl w-10 h-10 ml-2"
+          >
+            {theme === "dark" ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+          </Button>
         </nav>
 
         {/* Actions */}
