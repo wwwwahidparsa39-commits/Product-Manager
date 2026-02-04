@@ -8,7 +8,7 @@ export default function Home() {
     <div className="flex flex-col items-center justify-center min-h-[calc(100vh-80px)] py-12 text-center relative overflow-hidden">
       
       {/* Background Elements */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-cyan-500/20 rounded-full blur-[120px] -z-10 animate-pulse" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-cyan-500/10 rounded-full blur-[120px] -z-10 animate-pulse" />
 
       {/* Announcements Section */}
       <div className="w-full max-w-5xl px-4 animate-in fade-in slide-in-from-top-4 duration-1000">
@@ -16,8 +16,8 @@ export default function Home() {
       </div>
 
       {/* Hero Badge */}
-      <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-900/50 border border-slate-800 text-cyan-400 text-sm font-medium mb-8 animate-float">
-        <Star className="w-4 h-4 fill-cyan-400/20" />
+      <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-card/50 border border-border text-cyan-500 text-sm font-medium mb-8 animate-float shadow-lg">
+        <Star className="w-4 h-4 fill-cyan-500/20" />
         <span>معتبرترین فروشگاه اکانت‌های پرمیوم</span>
       </div>
 

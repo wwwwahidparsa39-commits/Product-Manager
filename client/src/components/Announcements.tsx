@@ -23,7 +23,7 @@ export function Announcements() {
 
   if (isLoading) {
     return (
-      <div className="w-full h-48 md:h-64 flex items-center justify-center bg-slate-900/30 rounded-3xl border border-slate-800">
+      <div className="w-full h-48 md:h-64 flex items-center justify-center bg-card rounded-3xl border border-border shadow-xl">
         <Loader2 className="w-8 h-8 animate-spin text-cyan-500" />
       </div>
     );
@@ -37,7 +37,7 @@ export function Announcements() {
   const prev = () => setCurrentIndex((prev) => (prev - 1 + activeAnnouncements.length) % activeAnnouncements.length);
 
   return (
-    <div className="relative w-full overflow-hidden rounded-3xl bg-slate-900 border border-slate-800 shadow-2xl mb-12">
+    <div className="relative w-full overflow-hidden rounded-3xl bg-card border border-border shadow-2xl mb-12">
       <div className="flex flex-col md:flex-row min-h-[300px]">
         {/* Image Section */}
         <div className="w-full md:w-1/2 relative h-48 md:h-auto overflow-hidden">
@@ -46,16 +46,16 @@ export function Announcements() {
             alt={current.title}
             className="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
           />
-          <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-l from-slate-900 via-transparent to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-l from-card via-transparent to-transparent" />
         </div>
 
         {/* Content Section */}
         <div className="w-full md:w-1/2 p-8 flex flex-col justify-center text-right">
-          <h2 className="text-2xl md:text-3xl font-black text-white mb-4 leading-tight">
+          <h2 className="text-2xl md:text-3xl font-black text-foreground mb-4 leading-tight">
             {current.title}
           </h2>
           {current.description && (
-            <p className="text-slate-400 mb-6 leading-relaxed">
+            <p className="text-foreground/70 mb-6 leading-relaxed">
               {current.description}
             </p>
           )}

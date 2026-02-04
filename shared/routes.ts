@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { insertProductSchema, products } from './schema';
+import { insertProductSchema, products, insertAnnouncementSchema, announcements } from './schema';
 
 export const api = {
   products: {

@@ -44,7 +44,7 @@ export function Header({ cartCount }: HeaderProps) {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-cyan-900/20 bg-background/80 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 w-full border-b border-cyan-900/20 bg-background/80 backdrop-blur-xl transition-colors duration-300">
       <div className="container mx-auto px-4 h-20 flex items-center justify-between">
         {/* Mobile Menu */}
         <div className="flex items-center gap-2 md:hidden">
@@ -67,7 +67,7 @@ export function Header({ cartCount }: HeaderProps) {
             variant="ghost"
             size="icon"
             onClick={toggleTheme}
-            className="text-slate-400 hover:text-cyan-400 hover:bg-cyan-500/10 rounded-xl w-10 h-10"
+            className="text-foreground/70 hover:text-cyan-400 hover:bg-cyan-500/10 rounded-xl w-10 h-10"
           >
             {theme === "dark" ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
           </Button>
@@ -79,7 +79,7 @@ export function Header({ cartCount }: HeaderProps) {
             <Star className="w-5 h-5 text-cyan-400 fill-cyan-400/20" />
           </div>
           <div className="flex flex-col">
-            <span className="text-xl font-black tracking-tight text-white group-hover:text-cyan-100 transition-colors">
+            <span className="text-xl font-black tracking-tight text-foreground group-hover:text-cyan-500 transition-colors">
               Premium Land
             </span>
             <span className="text-[10px] text-cyan-500/70 font-medium">نسخه تحت وب</span>
@@ -96,7 +96,7 @@ export function Header({ cartCount }: HeaderProps) {
             variant="ghost"
             size="icon"
             onClick={toggleTheme}
-            className="text-slate-400 hover:text-cyan-400 hover:bg-cyan-500/10 rounded-xl w-10 h-10 ml-2"
+            className="text-foreground/70 hover:text-cyan-400 hover:bg-cyan-500/10 rounded-xl w-10 h-10 ml-2"
           >
             {theme === "dark" ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
           </Button>
@@ -108,7 +108,7 @@ export function Header({ cartCount }: HeaderProps) {
             <Button
               variant="ghost"
               size="icon"
-              className="relative text-slate-400 hover:text-cyan-400 hover:bg-cyan-500/10 rounded-xl w-12 h-12"
+              className="relative text-foreground/70 hover:text-cyan-400 hover:bg-cyan-500/10 rounded-xl w-12 h-12"
             >
               <ShoppingBag className="w-5 h-5" />
               {cartCount > 0 && (
@@ -123,7 +123,7 @@ export function Header({ cartCount }: HeaderProps) {
             <Button
               variant="ghost"
               size="icon"
-              className="text-slate-400 hover:text-cyan-400 hover:bg-cyan-500/10 rounded-xl w-12 h-12"
+              className="text-foreground/70 hover:text-cyan-400 hover:bg-cyan-500/10 rounded-xl w-12 h-12"
             >
               <Lock className="w-5 h-5" />
             </Button>

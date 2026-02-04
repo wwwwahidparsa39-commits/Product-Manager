@@ -90,8 +90,8 @@ function AnnouncementManager() {
 
   return (
     <div className="space-y-8">
-      <div className="p-6 rounded-3xl bg-slate-900 border border-slate-800">
-        <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
+      <div className="p-6 rounded-3xl bg-card border border-border shadow-xl mb-8">
+        <h2 className="text-xl font-bold text-foreground mb-6 flex items-center gap-2">
           <Megaphone className="w-5 h-5 text-cyan-500" />
           مدیریت اعلان‌ها
         </h2>
@@ -104,9 +104,9 @@ function AnnouncementManager() {
                 name="title"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-slate-400">عنوان اعلان (اجباری)</FormLabel>
+                    <FormLabel className="text-foreground/70">عنوان اعلان (اجباری)</FormLabel>
                     <FormControl>
-                      <Input placeholder="مثلا: جشنواره زمستانه شروع شد" {...field} className="bg-slate-950 border-slate-800" />
+                      <Input placeholder="مثلا: جشنواره زمستانه شروع شد" {...field} className="bg-background border-border" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -117,9 +117,9 @@ function AnnouncementManager() {
                 name="imageUrl"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-slate-400">لینک تصویر (اجباری)</FormLabel>
+                    <FormLabel className="text-foreground/70">لینک تصویر (اجباری)</FormLabel>
                     <FormControl>
-                      <Input placeholder="https://..." {...field} className="bg-slate-950 border-slate-800 ltr-input" dir="ltr" />
+                      <Input placeholder="https://..." {...field} className="bg-background border-border ltr-input" dir="ltr" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -128,9 +128,9 @@ function AnnouncementManager() {
             </div>
 
             {previewUrl && previewUrl.startsWith("http") && (
-              <div className="mt-2 p-4 rounded-xl border border-slate-800 bg-slate-950 flex flex-col items-center gap-2">
-                <span className="text-xs text-slate-500">پیش‌نمایش تصویر:</span>
-                <img src={previewUrl} alt="Preview" className="h-32 rounded-lg object-cover border border-slate-800" />
+              <div className="mt-2 p-4 rounded-xl border border-border bg-background flex flex-col items-center gap-2">
+                <span className="text-xs text-foreground/50">پیش‌نمایش تصویر:</span>
+                <img src={previewUrl} alt="Preview" className="h-32 rounded-lg object-cover border border-border" />
               </div>
             )}
 
@@ -139,9 +139,9 @@ function AnnouncementManager() {
               name="description"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel className="text-slate-400">توضیحات</FormLabel>
+                  <FormLabel className="text-foreground/70">توضیحات</FormLabel>
                   <FormControl>
-                    <Textarea placeholder="متن اعلان..." {...field} className="bg-slate-950 border-slate-800 min-h-[80px]" />
+                    <Textarea placeholder="متن اعلان..." {...field} className="bg-background border-border min-h-[80px]" />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -154,9 +154,9 @@ function AnnouncementManager() {
                 name="buttonText"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-slate-400">متن دکمه</FormLabel>
+                    <FormLabel className="text-foreground/70">متن دکمه</FormLabel>
                     <FormControl>
-                      <Input placeholder="مشاهده" {...field} value={field.value || ""} className="bg-slate-950 border-slate-800" />
+                      <Input placeholder="مشاهده" {...field} value={field.value || ""} className="bg-background border-border" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -167,9 +167,9 @@ function AnnouncementManager() {
                 name="buttonLink"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-slate-400">لینک دکمه</FormLabel>
+                    <FormLabel className="text-foreground/70">لینک دکمه</FormLabel>
                     <FormControl>
-                      <Input placeholder="https://..." {...field} value={field.value || ""} className="bg-slate-950 border-slate-800 ltr-input" dir="ltr" />
+                      <Input placeholder="https://..." {...field} value={field.value || ""} className="bg-background border-border ltr-input" dir="ltr" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -189,24 +189,24 @@ function AnnouncementManager() {
       </div>
 
       {/* Announcements List */}
-      <div className="rounded-3xl bg-slate-900/50 border border-slate-800 overflow-hidden">
-        <div className="p-6 border-b border-slate-800 bg-slate-900">
-          <h2 className="text-xl font-bold text-white">لیست اعلان‌ها ({announcements?.length || 0})</h2>
+      <div className="rounded-3xl bg-card border border-border shadow-xl overflow-hidden mb-12">
+        <div className="p-6 border-b border-border bg-card/50">
+          <h2 className="text-xl font-bold text-foreground">لیست اعلان‌ها ({announcements?.length || 0})</h2>
         </div>
         
-        <div className="divide-y divide-slate-800">
+        <div className="divide-y divide-border">
           {isLoading ? (
             <div className="p-8 text-center"><Loader2 className="w-6 h-6 animate-spin mx-auto text-cyan-500" /></div>
           ) : announcements?.length === 0 ? (
-            <div className="p-8 text-center text-slate-500">هیچ اعلانی ثبت نشده است</div>
+            <div className="p-8 text-center text-foreground/50">هیچ اعلانی ثبت نشده است</div>
           ) : (
             announcements?.map((item) => (
-              <div key={item.id} className="p-4 flex flex-col md:flex-row items-center gap-4 hover:bg-slate-800/50 transition-colors">
-                <img src={item.imageUrl} alt="" className="w-24 h-16 rounded-lg object-cover shrink-0 border border-slate-800" />
+              <div key={item.id} className="p-4 flex flex-col md:flex-row items-center gap-4 hover:bg-accent/50 transition-colors">
+                <img src={item.imageUrl} alt="" className="w-24 h-16 rounded-lg object-cover shrink-0 border border-border" />
                 
                 <div className="flex-1 min-w-0 text-right">
-                  <h3 className="font-bold text-white truncate">{item.title}</h3>
-                  <p className="text-xs text-slate-500 truncate">{item.description}</p>
+                  <h3 className="font-bold text-foreground truncate">{item.title}</h3>
+                  <p className="text-xs text-foreground/50 truncate">{item.description}</p>
                 </div>
 
                 <div className="flex items-center gap-2">
@@ -216,7 +216,7 @@ function AnnouncementManager() {
                     onClick={() => toggleMutation.mutate({ id: item.id, isActive: !item.isActive })}
                     className={cn(
                       "rounded-lg gap-2",
-                      item.isActive ? "text-green-500 hover:bg-green-500/10" : "text-slate-500 hover:bg-slate-500/10"
+                      item.isActive ? "text-green-500 hover:bg-green-500/10" : "text-foreground/50 hover:bg-foreground/10"
                     )}
                   >
                     {item.isActive ? <CheckCircle2 className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
@@ -235,7 +235,7 @@ function AnnouncementManager() {
                         });
                       }
                     }}
-                    className="text-slate-500 hover:text-red-500 hover:bg-red-500/10"
+                    className="text-foreground/50 hover:text-red-500 hover:bg-red-500/10"
                   >
                     <Trash2 className="w-5 h-5" />
                   </Button>
@@ -349,11 +349,11 @@ export default function Admin() {
   return (
     <div className="py-12 max-w-7xl mx-auto px-4">
       <div className="flex items-center justify-between mb-12">
-        <h1 className="text-3xl font-black text-white">پنل مدیریت</h1>
+        <h1 className="text-3xl font-black text-foreground">پنل مدیریت</h1>
         <Button 
           variant="outline" 
           onClick={() => setIsAuthenticated(false)}
-          className="border-red-500/20 text-red-500 hover:bg-red-500/10 hover:text-red-400 rounded-xl"
+          className="border-destructive/20 text-destructive hover:bg-destructive/10 hover:text-destructive rounded-xl"
         >
           <LogOut className="w-4 h-4 ml-2" />
           خروج
@@ -364,145 +364,139 @@ export default function Admin() {
         {/* Announcements Section */}
         <AnnouncementManager />
         
-        <div className="w-full h-px bg-slate-800" />
+        <div className="w-full h-px bg-border" />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Add Product Form */}
           <div className="lg:col-span-1">
-            <div className="sticky top-24 p-6 rounded-3xl bg-slate-900 border border-slate-800">
-            <h2 className="text-xl font-bold text-white mb-6 flex items-center gap-2">
-              <Plus className="w-5 h-5 text-cyan-500" />
-              افزودن محصول
-            </h2>
+            <div className="sticky top-24 p-6 rounded-3xl bg-card border border-border shadow-xl">
+              <h2 className="text-xl font-bold text-foreground mb-6 flex items-center gap-2">
+                <Plus className="w-5 h-5 text-cyan-500" />
+                افزودن محصول
+              </h2>
 
-            <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                <FormField
-                  control={form.control}
-                  name="title"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-slate-400">عنوان محصول</FormLabel>
-                      <FormControl>
-                        <Input placeholder="مثلا: اشتراک یک ماهه اسپاتیفای" {...field} className="bg-slate-950 border-slate-800" />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+              <Form {...form}>
+                <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                  <FormField
+                    control={form.control}
+                    name="title"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-foreground/70">عنوان محصول</FormLabel>
+                        <FormControl>
+                          <Input placeholder="مثلا: اشتراک یک ماهه اسپاتیفای" {...field} className="bg-background border-border" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-                <FormField
-                  control={form.control}
-                  name="price"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-slate-400">قیمت (تومان)</FormLabel>
-                      <FormControl>
-                        <Input type="number" placeholder="0" {...field} className="bg-slate-950 border-slate-800" />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                  <FormField
+                    control={form.control}
+                    name="price"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-foreground/70">قیمت (تومان)</FormLabel>
+                        <FormControl>
+                          <Input type="number" placeholder="0" {...field} className="bg-background border-border" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-                <FormField
-                  control={form.control}
-                  name="image"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-slate-400">لینک تصویر</FormLabel>
-                      <FormControl>
-                        <Input placeholder="https://..." value={field.value || ""} onChange={field.onChange} className="bg-slate-950 border-slate-800 ltr-input text-left" dir="ltr" />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                  <FormField
+                    control={form.control}
+                    name="image"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-foreground/70">لینک تصویر</FormLabel>
+                        <FormControl>
+                          <Input placeholder="https://..." value={field.value || ""} onChange={field.onChange} className="bg-background border-border ltr-input text-left" dir="ltr" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-                <FormField
-                  control={form.control}
-                  name="description"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-slate-400">توضیحات</FormLabel>
-                      <FormControl>
-                        <Textarea placeholder="ویژگی‌های محصول..." {...field} className="bg-slate-950 border-slate-800 min-h-[100px]" />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                  <FormField
+                    control={form.control}
+                    name="description"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-foreground/70">توضیحات</FormLabel>
+                        <FormControl>
+                          <Textarea placeholder="ویژگی‌های محصول..." {...field} className="bg-background border-border min-h-[100px]" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-                <Button 
-                  type="submit" 
-                  disabled={createMutation.isPending}
-                  className="w-full bg-cyan-500 text-black hover:bg-cyan-400 font-bold"
-                >
-                  {createMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "افزودن محصول"}
-                </Button>
-              </form>
-            </Form>
-          </div>
-        </div>
-
-        {/* Product List */}
-        <div className="lg:col-span-2">
-          <div className="rounded-3xl bg-slate-900/50 border border-slate-800 overflow-hidden">
-            <div className="p-6 border-b border-slate-800 bg-slate-900">
-              <h2 className="text-xl font-bold text-white">لیست محصولات ({products?.length || 0})</h2>
+                  <Button 
+                    type="submit" 
+                    disabled={createMutation.isPending}
+                    className="w-full bg-cyan-500 text-black hover:bg-cyan-400 font-bold"
+                  >
+                    {createMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "افزودن محصول"}
+                  </Button>
+                </form>
+              </Form>
             </div>
-            
-            <div className="divide-y divide-slate-800">
-              {products?.length === 0 ? (
-                <div className="p-8 text-center text-slate-500">هیچ محصولی ثبت نشده است</div>
-              ) : (
-                products?.map((product) => (
-                  <div key={product.id} className="p-4 flex items-center gap-4 hover:bg-slate-800/50 transition-colors">
-                    <div className="w-16 h-16 rounded-lg bg-slate-950 overflow-hidden shrink-0">
-                      {product.image && (
-                        <img src={product.image} alt="" className="w-full h-full object-cover" />
-                      )}
-                    </div>
-                    
-                    <div className="flex-1 min-w-0">
-                      <h3 className="font-bold text-white truncate">{product.title}</h3>
-                      <div className="text-cyan-500 text-sm">{formatCurrency(product.price)} تومان</div>
-                    </div>
+          </div>
 
-                    <Button 
-                      variant="ghost" 
-                      size="icon"
-                      onClick={() => {
-                        if (confirm('آیا از حذف این محصول اطمینان دارید؟')) {
-                          const promise = new Promise((resolve, reject) => {
-                            deleteMutation.mutate(product.id, {
-                              onSuccess: () => resolve(true),
-                              onError: (err) => reject(err),
+          {/* Product List */}
+          <div className="lg:col-span-2">
+            <div className="rounded-3xl bg-card border border-border shadow-xl overflow-hidden">
+              <div className="p-6 border-b border-border bg-card/50">
+                <h2 className="text-xl font-bold text-foreground">لیست محصولات ({products?.length || 0})</h2>
+              </div>
+              
+              <div className="divide-y divide-border">
+                {products?.length === 0 ? (
+                  <div className="p-8 text-center text-foreground/50">هیچ محصولی ثبت نشده است</div>
+                ) : (
+                  products?.map((product) => (
+                    <div key={product.id} className="p-4 flex items-center gap-4 hover:bg-accent/50 transition-colors">
+                      <div className="w-16 h-16 rounded-lg bg-background overflow-hidden shrink-0 border border-border">
+                        {product.image && (
+                          <img src={product.image} alt="" className="w-full h-full object-cover" />
+                        )}
+                      </div>
+                      
+                      <div className="flex-1 min-w-0 text-right">
+                        <h3 className="font-bold text-foreground truncate">{product.title}</h3>
+                        <div className="text-cyan-500 text-sm">{formatCurrency(product.price)} تومان</div>
+                      </div>
+
+                      <Button 
+                        variant="ghost" 
+                        size="icon"
+                        onClick={() => {
+                          if (confirm('آیا از حذف این محصول اطمینان دارید؟')) {
+                            const promise = new Promise((resolve, reject) => {
+                              deleteMutation.mutate(product.id, {
+                                onSuccess: () => resolve(true),
+                                onError: (err) => reject(err),
+                              });
                             });
-                          });
-                          
-                          toast.promise(promise, {
-                            loading: 'در حال حذف...',
-                            success: 'محصول حذف شد',
-                            error: 'خطا در حذف محصول',
-                          }, {
-                            style: {
-                              borderRadius: '12px',
-                              background: '#0f172a',
-                              color: '#fff',
-                              border: '1px solid #1e293b'
-                            }
-                          });
-                        }
-                      }}
-                      disabled={deleteMutation.isPending}
-                      className="text-slate-500 hover:text-red-500 hover:bg-red-500/10"
-                    >
-                      {deleteMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-5 h-5" />}
-                    </Button>
-                  </div>
-                ))
-              )}
+                            
+                            toast.promise(promise, {
+                              loading: 'در حال حذف...',
+                              success: 'محصول حذف شد',
+                              error: 'خطا در حذف محصول',
+                            });
+                          }
+                        }}
+                        disabled={deleteMutation.isPending}
+                        className="text-foreground/50 hover:text-red-500 hover:bg-red-500/10"
+                      >
+                        {deleteMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-5 h-5" />}
+                      </Button>
+                    </div>
+                  ))
+                )}
+              </div>
             </div>
           </div>
         </div>
