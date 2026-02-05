@@ -7,6 +7,39 @@
 :root {
   --font-sans: 'Vazirmatn', sans-serif;
   
+  /* Light Theme Palette */
+  --background: 210 40% 98%;     /* #f8fafc */
+  --foreground: 222 47% 11%;     /* #0f172a */
+  
+  --card: 0 0% 100%;            /* #ffffff */
+  --card-foreground: 222 47% 11%;
+  
+  --popover: 0 0% 100%;
+  --popover-foreground: 222 47% 11%;
+  
+  --primary: 189 94% 43%;        /* #06b6d4 Cyan-500 */
+  --primary-foreground: 210 40% 98%;
+  
+  --secondary: 210 40% 96.1%;
+  --secondary-foreground: 222 47% 11.2%;
+  
+  --muted: 210 40% 96.1%;
+  --muted-foreground: 215.4 16.3% 46.9%;
+  
+  --accent: 189 94% 43%;
+  --accent-foreground: 222 47% 11%;
+  
+  --destructive: 0 84.2% 60.2%;
+  --destructive-foreground: 210 40% 98%;
+
+  --border: 214.3 31.8% 91.4%;
+  --input: 214.3 31.8% 91.4%;
+  --ring: 189 94% 43%;
+  
+  --radius: 0.75rem;
+}
+
+.dark {
   /* Dark Theme Palette */
   --background: 222 47% 6%;      /* #080c17 Very dark blue/black */
   --foreground: 210 40% 98%;     /* #f8fafc */
@@ -29,14 +62,12 @@
   --accent: 189 94% 43%;
   --accent-foreground: 222 47% 11%;
   
-  --destructive: 0 84% 60%;
+  --destructive: 0 62.8% 30.6%;
   --destructive-foreground: 210 40% 98%;
 
   --border: 217 33% 17%;
   --input: 217 33% 17%;
   --ring: 189 94% 43%;
-  
-  --radius: 0.75rem;
 }
 
 @layer base {
@@ -45,7 +76,7 @@
   }
   body {
     @apply bg-background text-foreground antialiased font-sans selection:bg-cyan-500/30 selection:text-cyan-200;
-    /* Force dark mode behavior */
+    /* Force dark mode behavior in background images if needed */
     background-image: 
       radial-gradient(circle at 15% 50%, rgba(6, 182, 212, 0.08), transparent 25%),
       radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.08), transparent 25%);
@@ -71,11 +102,10 @@
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
-    background: theme('colors.slate.700');
-    border-radius: 4px;
+    @apply bg-muted-foreground/20 rounded-full;
   }
   ::-webkit-scrollbar-thumb:hover {
-    background: theme('colors.cyan.600');
+    @apply bg-primary/40;
   }
 }
 

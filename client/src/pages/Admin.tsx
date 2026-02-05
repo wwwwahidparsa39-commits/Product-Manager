@@ -16,6 +16,7 @@ import {
   Megaphone,
   CheckCircle2,
   XCircle,
+  Pencil,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -28,23 +29,21 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { formatCurrency } from "@/lib/utils";
+import { formatCurrency, cn } from "@/lib/utils";
 import {
   insertProductSchema,
   insertAnnouncementSchema,
   type Announcement,
+  type Product,
 } from "@shared/schema";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@shared/routes";
 import toast from "react-hot-toast";
 
-/** ✅ FIX: cn helper (برای کلاس‌های شرطی) */
-const cn = (...classes: Array<string | false | null | undefined>) =>
-  classes.filter(Boolean).join(" ");
-
 // Announcement Management Component
 function AnnouncementManager() {
   const queryClient = useQueryClient();
+  const [editingId, setEditingId] = useState<number | null>(null);
 
   const { data: announcements, isLoading } = useQuery<Announcement[]>({
     queryKey: [api.announcements.list.path],
@@ -76,6 +75,24 @@ function AnnouncementManager() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [api.announcements.list.path] });
       queryClient.invalidateQueries({ queryKey: [api.announcements.active.path] });
+      form.reset();
+    },
+  });
+
+  const updateMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: number; data: any }) => {
+      const res = await fetch(api.announcements.update.path.replace(":id", String(id)), {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error("Failed to update");
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [api.announcements.list.path] });
+      queryClient.invalidateQueries({ queryKey: [api.announcements.active.path] });
+      setEditingId(null);
       form.reset();
     },
   });
@@ -116,12 +133,30 @@ function AnnouncementManager() {
 
   const onSubmit = async (data: z.infer<typeof insertAnnouncementSchema>) => {
     try {
-      await createMutation.mutateAsync(data);
-      form.reset();
-      toast.success("اعلان با موفقیت ثبت شد");
+      if (editingId) {
+        await updateMutation.mutateAsync({ id: editingId, data });
+        toast.success("اعلان با موفقیت ویرایش شد");
+      } else {
+        await createMutation.mutateAsync(data);
+        toast.success("اعلان با موفقیت ثبت شد");
+      }
     } catch {
-      toast.error("خطا در ثبت اعلان");
+      toast.error(editingId ? "خطا در ویرایش اعلان" : "خطا در ثبت اعلان");
     }
+  };
+
+  const startEdit = (item: Announcement) => {
+    setEditingId(item.id);
+    form.reset({
+      title: item.title,
+      description: item.description || "",
+      imageUrl: item.imageUrl,
+      buttonText: item.buttonText || "",
+      buttonLink: item.buttonLink || "",
+      isActive: item.isActive,
+      order: item.order || 0,
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const previewUrl = form.watch("imageUrl");
@@ -131,15 +166,12 @@ function AnnouncementManager() {
       <div className="p-6 rounded-3xl bg-card border border-border shadow-xl mb-8">
         <h2 className="text-xl font-bold text-foreground mb-6 flex items-center gap-2">
           <Megaphone className="w-5 h-5 text-cyan-500" />
-          مدیریت اعلان‌ها
+          {editingId ? "ویرایش اعلان" : "مدیریت اعلان‌ها"}
         </h2>
 
         <Form {...form}>
           <form
-            onSubmit={(e) => {
-              e.preventDefault();
-              form.handleSubmit(onSubmit)(e);
-            }}
+            onSubmit={form.handleSubmit(onSubmit)}
             className="space-y-4"
           >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -255,17 +287,31 @@ function AnnouncementManager() {
               />
             </div>
 
-            <Button
-              type="submit"
-              disabled={createMutation.isPending}
-              className="w-full bg-cyan-500 text-black hover:bg-cyan-400 font-bold"
-            >
-              {createMutation.isPending ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                "ثبت اعلان جدید"
+            <div className="flex gap-2">
+              <Button
+                type="submit"
+                disabled={createMutation.isPending || updateMutation.isPending}
+                className="flex-1 bg-cyan-500 text-black hover:bg-cyan-400 font-bold"
+              >
+                {(createMutation.isPending || updateMutation.isPending) ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  editingId ? "بروزرسانی اعلان" : "ثبت اعلان جدید"
+                )}
+              </Button>
+              {editingId && (
+                <Button 
+                  type="button" 
+                  variant="outline" 
+                  onClick={() => {
+                    setEditingId(null);
+                    form.reset();
+                  }}
+                >
+                  انصراف
+                </Button>
               )}
-            </Button>
+            </div>
           </form>
         </Form>
       </div>
@@ -329,6 +375,15 @@ function AnnouncementManager() {
                   <Button
                     variant="ghost"
                     size="icon"
+                    onClick={() => startEdit(item)}
+                    className="text-foreground/50 hover:text-cyan-500 hover:bg-cyan-500/10"
+                  >
+                    <Pencil className="w-4 h-4" />
+                  </Button>
+
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     onClick={() => {
                       if (confirm("آیا از حذف این اعلان اطمینان دارید؟")) {
                         toast.promise(deleteMutation.mutateAsync(item.id), {
@@ -369,11 +424,11 @@ function AdminLogin({ onLogin }: { onLogin: () => void }) {
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[60vh]">
-      <div className="w-full max-w-xs p-8 rounded-3xl bg-slate-900 border border-slate-800 shadow-2xl">
+      <div className="w-full max-w-xs p-8 rounded-3xl bg-card border border-border shadow-2xl">
         <div className="w-16 h-16 rounded-2xl bg-cyan-500/10 flex items-center justify-center mx-auto mb-6">
           <Lock className="w-8 h-8 text-cyan-500" />
         </div>
-        <h2 className="text-xl font-bold text-white text-center mb-6">
+        <h2 className="text-xl font-bold text-foreground text-center mb-6">
           ورود به پنل مدیریت
         </h2>
 
@@ -381,7 +436,7 @@ function AdminLogin({ onLogin }: { onLogin: () => void }) {
           <Input
             type="password"
             placeholder="رمز عبور"
-            className="bg-slate-950 border-slate-800 text-center tracking-widest"
+            className="bg-background border-border text-center tracking-widest"
             value={pass}
             onChange={(e) => {
               setPass(e.target.value);
@@ -407,10 +462,29 @@ function AdminLogin({ onLogin }: { onLogin: () => void }) {
 
 // Main Admin Component
 export default function Admin() {
+  const queryClient = useQueryClient();
   const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
   const { data: products } = useProducts();
   const createMutation = useCreateProduct();
   const deleteMutation = useDeleteProduct();
+
+  const updateProductMutation = useMutation({
+    mutationFn: async ({ id, data }: { id: number; data: any }) => {
+      const res = await fetch(`/api/products/${id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+      });
+      if (!res.ok) throw new Error("Failed to update");
+      return res.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/products"] });
+      setEditingId(null);
+      form.reset();
+    },
+  });
 
   const formSchema = insertProductSchema.extend({
     price: z.coerce.number().min(1, "قیمت باید بیشتر از ۰ باشد"),
@@ -428,12 +502,28 @@ export default function Admin() {
 
   const onSubmit = async (data: z.infer<typeof formSchema>) => {
     try {
-      await createMutation.mutateAsync(data);
-      form.reset();
-      toast.success("محصول جدید با موفقیت اضافه شد");
+      if (editingId) {
+        await updateProductMutation.mutateAsync({ id: editingId, data });
+        toast.success("محصول با موفقیت ویرایش شد");
+      } else {
+        await createMutation.mutateAsync(data);
+        form.reset();
+        toast.success("محصول جدید با موفقیت اضافه شد");
+      }
     } catch {
-      toast.error("خطا در ثبت محصول");
+      toast.error(editingId ? "خطا در ویرایش محصول" : "خطا در ثبت محصول");
     }
+  };
+
+  const startEdit = (product: Product) => {
+    setEditingId(product.id);
+    form.reset({
+      title: product.title,
+      description: product.description || "",
+      price: product.price,
+      image: product.image || "",
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   if (!isAuthenticated) {
@@ -460,20 +550,17 @@ export default function Admin() {
         <div className="w-full h-px bg-border" />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Add Product Form */}
+          {/* Add/Edit Product Form */}
           <div className="lg:col-span-1">
             <div className="sticky top-24 p-6 rounded-3xl bg-card border border-border shadow-xl">
               <h2 className="text-xl font-bold text-foreground mb-6 flex items-center gap-2">
                 <Plus className="w-5 h-5 text-cyan-500" />
-                افزودن محصول
+                {editingId ? "ویرایش محصول" : "افزودن محصول"}
               </h2>
 
               <Form {...form}>
                 <form
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    form.handleSubmit(onSubmit)(e);
-                  }}
+                  onSubmit={form.handleSubmit(onSubmit)}
                   className="space-y-4"
                 >
                   <FormField
@@ -551,95 +638,121 @@ export default function Admin() {
                     )}
                   />
 
-                  <Button
-                    type="submit"
-                    disabled={createMutation.isPending}
-                    className="w-full bg-cyan-500 text-black hover:bg-cyan-400 font-bold"
-                  >
-                    {createMutation.isPending ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : (
-                      "افزودن محصول"
+                  <div className="flex gap-2">
+                    <Button
+                      type="submit"
+                      disabled={createMutation.isPending || updateProductMutation.isPending}
+                      className="flex-1 bg-cyan-500 text-black hover:bg-cyan-400 font-bold"
+                    >
+                      {(createMutation.isPending || updateProductMutation.isPending) ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        editingId ? "بروزرسانی محصول" : "افزودن محصول"
+                      )}
+                    </Button>
+                    {editingId && (
+                      <Button 
+                        type="button" 
+                        variant="outline" 
+                        onClick={() => {
+                          setEditingId(null);
+                          form.reset();
+                        }}
+                      >
+                        انصراف
+                      </Button>
                     )}
-                  </Button>
+                  </div>
                 </form>
               </Form>
             </div>
           </div>
 
           {/* Product List */}
-<div className="lg:col-span-2">
-  <div className="rounded-3xl bg-card border border-border shadow-xl overflow-hidden">
-    <div className="p-6 border-b border-border bg-card/50">
-      <h2 className="text-xl font-bold text-foreground">
-        لیست محصولات ({products?.length || 0})
-      </h2>
-    </div>
+          <div className="lg:col-span-2">
+            <div className="rounded-3xl bg-card border border-border shadow-xl overflow-hidden">
+              <div className="p-6 border-b border-border bg-card/50">
+                <h2 className="text-xl font-bold text-foreground">
+                  لیست محصولات ({products?.length || 0})
+                </h2>
+              </div>
 
-    <div className="divide-y divide-border">
-      {products?.length === 0 ? (
-        <div className="p-8 text-center text-foreground/50">
-          هیچ محصولی ثبت نشده است
-        </div>
-      ) : (
-        products?.map((product) => (
-          <div
-            key={product.id}
-            className="p-4 flex items-center gap-4 hover:bg-accent/50 transition-colors"
-          >
-            <div className="w-16 h-16 rounded-lg bg-background overflow-hidden shrink-0 border border-border">
-              {product.image && (
-                <img
-                  src={product.image}
-                  alt=""
-                  className="w-full h-full object-cover"
-                />
-              )}
-            </div>
+              <div className="divide-y divide-border">
+                {products?.length === 0 ? (
+                  <div className="p-8 text-center text-foreground/50">
+                    هیچ محصولی ثبت نشده است
+                  </div>
+                ) : (
+                  products?.map((product) => (
+                    <div
+                      key={product.id}
+                      className="p-4 flex items-center gap-4 hover:bg-accent/50 transition-colors"
+                    >
+                      <div className="w-16 h-16 rounded-lg bg-background overflow-hidden shrink-0 border border-border">
+                        {product.image && (
+                          <img
+                            src={product.image}
+                            alt=""
+                            className="w-full h-full object-cover"
+                          />
+                        )}
+                      </div>
 
-            <div className="flex-1 min-w-0 text-right">
-              <h3 className="font-bold text-foreground truncate">
-                {product.title}
-              </h3>
-              <div className="text-cyan-500 text-sm">
-                {formatCurrency(product.price)} تومان
+                      <div className="flex-1 min-w-0 text-right">
+                        <h3 className="font-bold text-foreground truncate">
+                          {product.title}
+                        </h3>
+                        <div className="text-cyan-500 text-sm">
+                          {formatCurrency(product.price)} تومان
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-2">
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => startEdit(product)}
+                          className="text-foreground/50 hover:text-cyan-500 hover:bg-cyan-500/10"
+                        >
+                          <Pencil className="w-4 h-4" />
+                        </Button>
+
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          disabled={deleteMutation.isPending}
+                          onClick={() => {
+                            if (confirm("آیا از حذف این محصول اطمینان دارید؟")) {
+                              const promise = new Promise((resolve, reject) => {
+                                deleteMutation.mutate(product.id, {
+                                  onSuccess: () => resolve(true),
+                                  onError: (err) => reject(err),
+                                });
+                              });
+
+                              toast.promise(promise, {
+                                loading: "در حال حذف...",
+                                success: "محصول حذف شد",
+                                error: "خطا در حذف محصول",
+                              });
+                            }
+                          }}
+                          className="text-foreground/50 hover:text-red-500 hover:bg-red-500/10"
+                        >
+                          {deleteMutation.isPending ? (
+                            <Loader2 className="w-4 h-4 animate-spin" />
+                          ) : (
+                            <Trash2 className="w-5 h-5" />
+                          )}
+                        </Button>
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
-
-            <Button
-              variant="ghost"
-              size="icon"
-              disabled={deleteMutation.isPending}
-              onClick={() => {
-                if (confirm("آیا از حذف این محصول اطمینان دارید؟")) {
-                  const promise = new Promise((resolve, reject) => {
-                    deleteMutation.mutate(product.id, {
-                      onSuccess: () => resolve(true),
-                      onError: (err) => reject(err),
-                    });
-                  });
-
-                  toast.promise(promise, {
-                    loading: "در حال حذف...",
-                    success: "محصول حذف شد",
-                    error: "خطا در حذف محصول",
-                  });
-                }
-              }}
-              className="text-foreground/50 hover:text-red-500 hover:bg-red-500/10"
-            >
-              {deleteMutation.isPending ? (
-                <Loader2 className="w-4 h-4 animate-spin" />
-              ) : (
-                <Trash2 className="w-5 h-5" />
-              )}
-            </Button>
           </div>
-        ))
-      )}
-    </div>
-  </div>
-</div></div>
+        </div>
       </div>
     </div>
   );
