@@ -1,24 +1,66 @@
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useProducts, useCreateProduct, useDeleteProduct } from "@/hooks/use-products";
-import { Lock, LogOut, Trash2, Plus, Loader2, Megaphone, CheckCircle2, XCircle } from "lucide-react";
+import {
+  useProducts,
+  useCreateProduct,
+  useDeleteProduct,
+} from "@/hooks/use-products";
+import {
+  Lock,
+  LogOut,
+  Trash2,
+  Plus,
+  Loader2,
+  Megaphone,
+  CheckCircle2,
+  XCircle,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
 import { formatCurrency } from "@/lib/utils";
-import { insertProductSchema, insertAnnouncementSchema, Announcement } from "@shared/schema";
+import {
+  insertProductSchema,
+  insertAnnouncementSchema,
+  type Announcement,
+} from "@shared/schema";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@shared/routes";
 import toast from "react-hot-toast";
 
+/** ✅ FIX: cn helper (برای کلاس‌های شرطی) */
+const cn = (...classes: Array<string | false | null | undefined>) =>
+  classes.filter(Boolean).join(" ");
+
 // Announcement Management Component
 function AnnouncementManager() {
   const queryClient = useQueryClient();
+
   const { data: announcements, isLoading } = useQuery<Announcement[]>({
     queryKey: [api.announcements.list.path],
+  });
+
+  const form = useForm<z.infer<typeof insertAnnouncementSchema>>({
+    resolver: zodResolver(insertAnnouncementSchema),
+    defaultValues: {
+      title: "",
+      description: "",
+      imageUrl: "",
+      buttonText: "",
+      buttonLink: "",
+      isActive: true,
+      order: 0,
+    },
   });
 
   const createMutation = useMutation({
@@ -40,9 +82,12 @@ function AnnouncementManager() {
 
   const deleteMutation = useMutation({
     mutationFn: async (id: number) => {
-      await fetch(api.announcements.delete.path.replace(":id", String(id)), {
-        method: "DELETE",
-      });
+      const res = await fetch(
+        api.announcements.delete.path.replace(":id", String(id)),
+        { method: "DELETE" }
+      );
+      if (!res.ok) throw new Error("Failed to delete");
+      return true;
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [api.announcements.list.path] });
@@ -52,11 +97,15 @@ function AnnouncementManager() {
 
   const toggleMutation = useMutation({
     mutationFn: async ({ id, isActive }: { id: number; isActive: boolean }) => {
-      const res = await fetch(api.announcements.update.path.replace(":id", String(id)), {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ isActive }),
-      });
+      const res = await fetch(
+        api.announcements.update.path.replace(":id", String(id)),
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ isActive }),
+        }
+      );
+      if (!res.ok) throw new Error("Failed to update");
       return res.json();
     },
     onSuccess: () => {
@@ -65,26 +114,13 @@ function AnnouncementManager() {
     },
   });
 
-  const form = useForm<z.infer<typeof insertAnnouncementSchema>>({
-    resolver: zodResolver(insertAnnouncementSchema),
-    defaultValues: {
-      title: "",
-      description: "",
-      imageUrl: "",
-      buttonText: "",
-      buttonLink: "",
-      isActive: true,
-      order: 0,
-    },
-  });
-
   const onSubmit = async (data: z.infer<typeof insertAnnouncementSchema>) => {
     try {
       await createMutation.mutateAsync(data);
-      form.reset(); // Reset form after success
-      toast.success('اعلان با موفقیت ثبت شد');
-    } catch (error) {
-      toast.error('خطا در ثبت اعلان');
+      form.reset();
+      toast.success("اعلان با موفقیت ثبت شد");
+    } catch {
+      toast.error("خطا در ثبت اعلان");
     }
   };
 
@@ -99,11 +135,11 @@ function AnnouncementManager() {
         </h2>
 
         <Form {...form}>
-          <form 
+          <form
             onSubmit={(e) => {
               e.preventDefault();
               form.handleSubmit(onSubmit)(e);
-            }} 
+            }}
             className="space-y-4"
           >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -112,22 +148,36 @@ function AnnouncementManager() {
                 name="title"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-foreground/70">عنوان اعلان (اجباری)</FormLabel>
+                    <FormLabel className="text-foreground/70">
+                      عنوان اعلان (اجباری)
+                    </FormLabel>
                     <FormControl>
-                      <Input placeholder="مثلا: جشنواره زمستانه شروع شد" {...field} className="bg-background border-border" />
+                      <Input
+                        placeholder="مثلا: جشنواره زمستانه شروع شد"
+                        {...field}
+                        className="bg-background border-border"
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
+
               <FormField
                 control={form.control}
                 name="imageUrl"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-foreground/70">لینک تصویر (اجباری)</FormLabel>
+                    <FormLabel className="text-foreground/70">
+                      لینک تصویر (اجباری)
+                    </FormLabel>
                     <FormControl>
-                      <Input placeholder="https://..." {...field} className="bg-background border-border ltr-input" dir="ltr" />
+                      <Input
+                        placeholder="https://..."
+                        {...field}
+                        className="bg-background border-border ltr-input"
+                        dir="ltr"
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -138,7 +188,11 @@ function AnnouncementManager() {
             {previewUrl && previewUrl.startsWith("http") && (
               <div className="mt-2 p-4 rounded-xl border border-border bg-background flex flex-col items-center gap-2">
                 <span className="text-xs text-foreground/50">پیش‌نمایش تصویر:</span>
-                <img src={previewUrl} alt="Preview" className="h-32 rounded-lg object-cover border border-border" />
+                <img
+                  src={previewUrl}
+                  alt="Preview"
+                  className="h-32 rounded-lg object-cover border border-border"
+                />
               </div>
             )}
 
@@ -149,7 +203,11 @@ function AnnouncementManager() {
                 <FormItem>
                   <FormLabel className="text-foreground/70">توضیحات</FormLabel>
                   <FormControl>
-                    <Textarea placeholder="متن اعلان..." {...field} className="bg-background border-border min-h-[80px]" />
+                    <Textarea
+                      placeholder="متن اعلان..."
+                      {...field}
+                      className="bg-background border-border min-h-[80px]"
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -164,12 +222,18 @@ function AnnouncementManager() {
                   <FormItem>
                     <FormLabel className="text-foreground/70">متن دکمه</FormLabel>
                     <FormControl>
-                      <Input placeholder="مشاهده" {...field} value={field.value || ""} className="bg-background border-border" />
+                      <Input
+                        placeholder="مشاهده"
+                        {...field}
+                        value={field.value || ""}
+                        className="bg-background border-border"
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
+
               <FormField
                 control={form.control}
                 name="buttonLink"
@@ -177,7 +241,13 @@ function AnnouncementManager() {
                   <FormItem>
                     <FormLabel className="text-foreground/70">لینک دکمه</FormLabel>
                     <FormControl>
-                      <Input placeholder="https://..." {...field} value={field.value || ""} className="bg-background border-border ltr-input" dir="ltr" />
+                      <Input
+                        placeholder="https://..."
+                        {...field}
+                        value={field.value || ""}
+                        className="bg-background border-border ltr-input"
+                        dir="ltr"
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -185,12 +255,16 @@ function AnnouncementManager() {
               />
             </div>
 
-            <Button 
-              type="submit" 
+            <Button
+              type="submit"
               disabled={createMutation.isPending}
               className="w-full bg-cyan-500 text-black hover:bg-cyan-400 font-bold"
             >
-              {createMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "ثبت اعلان جدید"}
+              {createMutation.isPending ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                "ثبت اعلان جدید"
+              )}
             </Button>
           </form>
         </Form>
@@ -199,19 +273,32 @@ function AnnouncementManager() {
       {/* Announcements List */}
       <div className="rounded-3xl bg-card border border-border shadow-xl overflow-hidden mb-12">
         <div className="p-6 border-b border-border bg-card/50">
-          <h2 className="text-xl font-bold text-foreground">لیست اعلان‌ها ({announcements?.length || 0})</h2>
+          <h2 className="text-xl font-bold text-foreground">
+            لیست اعلان‌ها ({announcements?.length || 0})
+          </h2>
         </div>
-        
+
         <div className="divide-y divide-border">
           {isLoading ? (
-            <div className="p-8 text-center"><Loader2 className="w-6 h-6 animate-spin mx-auto text-cyan-500" /></div>
+            <div className="p-8 text-center">
+              <Loader2 className="w-6 h-6 animate-spin mx-auto text-cyan-500" />
+            </div>
           ) : announcements?.length === 0 ? (
-            <div className="p-8 text-center text-foreground/50">هیچ اعلانی ثبت نشده است</div>
+            <div className="p-8 text-center text-foreground/50">
+              هیچ اعلانی ثبت نشده است
+            </div>
           ) : (
             announcements?.map((item) => (
-              <div key={item.id} className="p-4 flex flex-col md:flex-row items-center gap-4 hover:bg-accent/50 transition-colors">
-                <img src={item.imageUrl} alt="" className="w-24 h-16 rounded-lg object-cover shrink-0 border border-border" />
-                
+              <div
+                key={item.id}
+                className="p-4 flex flex-col md:flex-row items-center gap-4 hover:bg-accent/50 transition-colors"
+              >
+                <img
+                  src={item.imageUrl}
+                  alt=""
+                  className="w-24 h-16 rounded-lg object-cover shrink-0 border border-border"
+                />
+
                 <div className="flex-1 min-w-0 text-right">
                   <h3 className="font-bold text-foreground truncate">{item.title}</h3>
                   <p className="text-xs text-foreground/50 truncate">{item.description}</p>
@@ -221,25 +308,33 @@ function AnnouncementManager() {
                   <Button
                     variant="ghost"
                     size="sm"
-                    onClick={() => toggleMutation.mutate({ id: item.id, isActive: !item.isActive })}
+                    onClick={() =>
+                      toggleMutation.mutate({ id: item.id, isActive: !item.isActive })
+                    }
                     className={cn(
                       "rounded-lg gap-2",
-                      item.isActive ? "text-green-500 hover:bg-green-500/10" : "text-foreground/50 hover:bg-foreground/10"
+                      item.isActive
+                        ? "text-green-500 hover:bg-green-500/10"
+                        : "text-foreground/50 hover:bg-foreground/10"
                     )}
                   >
-                    {item.isActive ? <CheckCircle2 className="w-4 h-4" /> : <XCircle className="w-4 h-4" />}
+                    {item.isActive ? (
+                      <CheckCircle2 className="w-4 h-4" />
+                    ) : (
+                      <XCircle className="w-4 h-4" />
+                    )}
                     {item.isActive ? "فعال" : "غیرفعال"}
                   </Button>
 
-                  <Button 
-                    variant="ghost" 
+                  <Button
+                    variant="ghost"
                     size="icon"
                     onClick={() => {
-                      if (confirm('آیا از حذف این اعلان اطمینان دارید؟')) {
+                      if (confirm("آیا از حذف این اعلان اطمینان دارید؟")) {
                         toast.promise(deleteMutation.mutateAsync(item.id), {
-                          loading: 'در حال حذف...',
-                          success: 'اعلان حذف شد',
-                          error: 'خطا در حذف',
+                          loading: "در حال حذف...",
+                          success: "اعلان حذف شد",
+                          error: "خطا در حذف",
                         });
                       }
                     }}
@@ -262,7 +357,7 @@ function AdminLogin({ onLogin }: { onLogin: () => void }) {
   const [pass, setPass] = useState("");
   const [error, setError] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (pass === "Wahid2026#$") {
       onLogin();
@@ -278,8 +373,10 @@ function AdminLogin({ onLogin }: { onLogin: () => void }) {
         <div className="w-16 h-16 rounded-2xl bg-cyan-500/10 flex items-center justify-center mx-auto mb-6">
           <Lock className="w-8 h-8 text-cyan-500" />
         </div>
-        <h2 className="text-xl font-bold text-white text-center mb-6">ورود به پنل مدیریت</h2>
-        
+        <h2 className="text-xl font-bold text-white text-center mb-6">
+          ورود به پنل مدیریت
+        </h2>
+
         <form onSubmit={handleSubmit} className="space-y-4">
           <Input
             type="password"
@@ -291,8 +388,15 @@ function AdminLogin({ onLogin }: { onLogin: () => void }) {
               setError(false);
             }}
           />
-          {error && <p className="text-red-500 text-xs text-center font-bold">رمز عبور اشتباه است</p>}
-          <Button type="submit" className="w-full bg-cyan-500 text-black hover:bg-cyan-400 font-bold">
+          {error && (
+            <p className="text-red-500 text-xs text-center font-bold">
+              رمز عبور اشتباه است
+            </p>
+          )}
+          <Button
+            type="submit"
+            className="w-full bg-cyan-500 text-black hover:bg-cyan-400 font-bold"
+          >
             ورود
           </Button>
         </form>
@@ -308,7 +412,6 @@ export default function Admin() {
   const createMutation = useCreateProduct();
   const deleteMutation = useDeleteProduct();
 
-  // Extend schema for frontend validation (coerce strings to numbers)
   const formSchema = insertProductSchema.extend({
     price: z.coerce.number().min(1, "قیمت باید بیشتر از ۰ باشد"),
   });
@@ -327,9 +430,9 @@ export default function Admin() {
     try {
       await createMutation.mutateAsync(data);
       form.reset();
-      toast.success('محصول جدید با موفقیت اضافه شد');
-    } catch (error) {
-      toast.error('خطا در ثبت محصول');
+      toast.success("محصول جدید با موفقیت اضافه شد");
+    } catch {
+      toast.error("خطا در ثبت محصول");
     }
   };
 
@@ -341,8 +444,8 @@ export default function Admin() {
     <div className="py-12 max-w-7xl mx-auto px-4">
       <div className="flex items-center justify-between mb-12">
         <h1 className="text-3xl font-black text-foreground">پنل مدیریت</h1>
-        <Button 
-          variant="outline" 
+        <Button
+          variant="outline"
           onClick={() => setIsAuthenticated(false)}
           className="border-destructive/20 text-destructive hover:bg-destructive/10 hover:text-destructive rounded-xl"
         >
@@ -352,9 +455,8 @@ export default function Admin() {
       </div>
 
       <div className="grid grid-cols-1 gap-12">
-        {/* Announcements Section */}
         <AnnouncementManager />
-        
+
         <div className="w-full h-px bg-border" />
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -367,11 +469,11 @@ export default function Admin() {
               </h2>
 
               <Form {...form}>
-                <form 
+                <form
                   onSubmit={(e) => {
                     e.preventDefault();
                     form.handleSubmit(onSubmit)(e);
-                  }} 
+                  }}
                   className="space-y-4"
                 >
                   <FormField
@@ -381,7 +483,11 @@ export default function Admin() {
                       <FormItem>
                         <FormLabel className="text-foreground/70">عنوان محصول</FormLabel>
                         <FormControl>
-                          <Input placeholder="مثلا: اشتراک یک ماهه اسپاتیفای" {...field} className="bg-background border-border" />
+                          <Input
+                            placeholder="مثلا: اشتراک یک ماهه اسپاتیفای"
+                            {...field}
+                            className="bg-background border-border"
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -395,7 +501,12 @@ export default function Admin() {
                       <FormItem>
                         <FormLabel className="text-foreground/70">قیمت (تومان)</FormLabel>
                         <FormControl>
-                          <Input type="number" placeholder="0" {...field} className="bg-background border-border" />
+                          <Input
+                            type="number"
+                            placeholder="0"
+                            {...field}
+                            className="bg-background border-border"
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -409,7 +520,13 @@ export default function Admin() {
                       <FormItem>
                         <FormLabel className="text-foreground/70">لینک تصویر</FormLabel>
                         <FormControl>
-                          <Input placeholder="https://..." value={field.value || ""} onChange={field.onChange} className="bg-background border-border ltr-input text-left" dir="ltr" />
+                          <Input
+                            placeholder="https://..."
+                            value={field.value || ""}
+                            onChange={field.onChange}
+                            className="bg-background border-border ltr-input text-left"
+                            dir="ltr"
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -423,19 +540,27 @@ export default function Admin() {
                       <FormItem>
                         <FormLabel className="text-foreground/70">توضیحات</FormLabel>
                         <FormControl>
-                          <Textarea placeholder="ویژگی‌های محصول..." {...field} className="bg-background border-border min-h-[100px]" />
+                          <Textarea
+                            placeholder="ویژگی‌های محصول..."
+                            {...field}
+                            className="bg-background border-border min-h-[100px]"
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
 
-                  <Button 
-                    type="submit" 
+                  <Button
+                    type="submit"
                     disabled={createMutation.isPending}
                     className="w-full bg-cyan-500 text-black hover:bg-cyan-400 font-bold"
                   >
-                    {createMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : "افزودن محصول"}
+                    {createMutation.isPending ? (
+                      <Loader2 className="w-4 h-4 animate-spin" />
+                    ) : (
+                      "افزودن محصول"
+                    )}
                   </Button>
                 </form>
               </Form>
@@ -443,60 +568,78 @@ export default function Admin() {
           </div>
 
           {/* Product List */}
-          <div className="lg:col-span-2">
-            <div className="rounded-3xl bg-card border border-border shadow-xl overflow-hidden">
-              <div className="p-6 border-b border-border bg-card/50">
-                <h2 className="text-xl font-bold text-foreground">لیست محصولات ({products?.length || 0})</h2>
-              </div>
-              
-              <div className="divide-y divide-border">
-                {products?.length === 0 ? (
-                  <div className="p-8 text-center text-foreground/50">هیچ محصولی ثبت نشده است</div>
-                ) : (
-                  products?.map((product) => (
-                    <div key={product.id} className="p-4 flex items-center gap-4 hover:bg-accent/50 transition-colors">
-                      <div className="w-16 h-16 rounded-lg bg-background overflow-hidden shrink-0 border border-border">
-                        {product.image && (
-                          <img src={product.image} alt="" className="w-full h-full object-cover" />
-                        )}
-                      </div>
-                      
-                      <div className="flex-1 min-w-0 text-right">
-                        <h3 className="font-bold text-foreground truncate">{product.title}</h3>
-                        <div className="text-cyan-500 text-sm">{formatCurrency(product.price)} تومان</div>
-                      </div>
+<div className="lg:col-span-2">
+  <div className="rounded-3xl bg-card border border-border shadow-xl overflow-hidden">
+    <div className="p-6 border-b border-border bg-card/50">
+      <h2 className="text-xl font-bold text-foreground">
+        لیست محصولات ({products?.length || 0})
+      </h2>
+    </div>
 
-                      <Button 
-                        variant="ghost" 
-                        size="icon"
-                        onClick={() => {
-                          if (confirm('آیا از حذف این محصول اطمینان دارید؟')) {
-                            const promise = new Promise((resolve, reject) => {
-                              deleteMutation.mutate(product.id, {
-                                onSuccess: () => resolve(true),
-                                onError: (err) => reject(err),
-                              });
-                            });
-                            
-                            toast.promise(promise, {
-                              loading: 'در حال حذف...',
-                              success: 'محصول حذف شد',
-                              error: 'خطا در حذف محصول',
-                            });
-                          }
-                        }}
-                        disabled={deleteMutation.isPending}
-                        className="text-foreground/50 hover:text-red-500 hover:bg-red-500/10"
-                      >
-                        {deleteMutation.isPending ? <Loader2 className="w-4 h-4 animate-spin" /> : <Trash2 className="w-5 h-5" />}
-                      </Button>
-                    </div>
-                  ))
-                )}
+    <div className="divide-y divide-border">
+      {products?.length === 0 ? (
+        <div className="p-8 text-center text-foreground/50">
+          هیچ محصولی ثبت نشده است
+        </div>
+      ) : (
+        products?.map((product) => (
+          <div
+            key={product.id}
+            className="p-4 flex items-center gap-4 hover:bg-accent/50 transition-colors"
+          >
+            <div className="w-16 h-16 rounded-lg bg-background overflow-hidden shrink-0 border border-border">
+              {product.image && (
+                <img
+                  src={product.image}
+                  alt=""
+                  className="w-full h-full object-cover"
+                />
+              )}
+            </div>
+
+            <div className="flex-1 min-w-0 text-right">
+              <h3 className="font-bold text-foreground truncate">
+                {product.title}
+              </h3>
+              <div className="text-cyan-500 text-sm">
+                {formatCurrency(product.price)} تومان
               </div>
             </div>
+
+            <Button
+              variant="ghost"
+              size="icon"
+              disabled={deleteMutation.isPending}
+              onClick={() => {
+                if (confirm("آیا از حذف این محصول اطمینان دارید؟")) {
+                  const promise = new Promise((resolve, reject) => {
+                    deleteMutation.mutate(product.id, {
+                      onSuccess: () => resolve(true),
+                      onError: (err) => reject(err),
+                    });
+                  });
+
+                  toast.promise(promise, {
+                    loading: "در حال حذف...",
+                    success: "محصول حذف شد",
+                    error: "خطا در حذف محصول",
+                  });
+                }
+              }}
+              className="text-foreground/50 hover:text-red-500 hover:bg-red-500/10"
+            >
+              {deleteMutation.isPending ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <Trash2 className="w-5 h-5" />
+              )}
+            </Button>
           </div>
-        </div>
+        ))
+      )}
+    </div>
+  </div>
+</div></div>
       </div>
     </div>
   );
