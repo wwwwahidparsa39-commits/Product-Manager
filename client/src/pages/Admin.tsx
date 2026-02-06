@@ -460,6 +460,8 @@ function AdminLogin({ onLogin }: { onLogin: () => void }) {
   );
 }
 
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+
 // Main Admin Component
 export default function Admin() {
   const queryClient = useQueryClient();
@@ -532,7 +534,7 @@ export default function Admin() {
 
   return (
     <div className="py-12 max-w-7xl mx-auto px-4">
-      <div className="flex items-center justify-between mb-12">
+      <div className="flex items-center justify-between mb-8">
         <h1 className="text-3xl font-black text-foreground">پنل مدیریت</h1>
         <Button
           variant="outline"
@@ -544,216 +546,227 @@ export default function Admin() {
         </Button>
       </div>
 
-      <div className="grid grid-cols-1 gap-12">
-        <AnnouncementManager />
+      <Tabs defaultValue="products" className="space-y-8">
+        <TabsList className="bg-card border border-border p-1 rounded-2xl w-full max-w-md mx-auto grid grid-cols-2">
+          <TabsTrigger value="products" className="rounded-xl data-[state=active]:bg-cyan-500 data-[state=active]:text-black">
+            مدیریت محصولات
+          </TabsTrigger>
+          <TabsTrigger value="announcements" className="rounded-xl data-[state=active]:bg-cyan-500 data-[state=active]:text-black">
+            مدیریت اعلان‌ها
+          </TabsTrigger>
+        </TabsList>
 
-        <div className="w-full h-px bg-border" />
+        <TabsContent value="announcements">
+          <AnnouncementManager />
+        </TabsContent>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Add/Edit Product Form */}
-          <div className="lg:col-span-1">
-            <div className="sticky top-24 p-6 rounded-3xl bg-card border border-border shadow-xl">
-              <h2 className="text-xl font-bold text-foreground mb-6 flex items-center gap-2">
-                <Plus className="w-5 h-5 text-cyan-500" />
-                {editingId ? "ویرایش محصول" : "افزودن محصول"}
-              </h2>
-
-              <Form {...form}>
-                <form
-                  onSubmit={form.handleSubmit(onSubmit)}
-                  className="space-y-4"
-                >
-                  <FormField
-                    control={form.control}
-                    name="title"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-foreground/70">عنوان محصول</FormLabel>
-                        <FormControl>
-                          <Input
-                            placeholder="مثلا: اشتراک یک ماهه اسپاتیفای"
-                            {...field}
-                            className="bg-background border-border"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="price"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-foreground/70">قیمت (تومان)</FormLabel>
-                        <FormControl>
-                          <Input
-                            type="number"
-                            placeholder="0"
-                            {...field}
-                            className="bg-background border-border"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="image"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-foreground/70">لینک تصویر</FormLabel>
-                        <FormControl>
-                          <Input
-                            placeholder="https://..."
-                            value={field.value || ""}
-                            onChange={field.onChange}
-                            className="bg-background border-border ltr-input text-left"
-                            dir="ltr"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="description"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-foreground/70">توضیحات</FormLabel>
-                        <FormControl>
-                          <Textarea
-                            placeholder="ویژگی‌های محصول..."
-                            {...field}
-                            className="bg-background border-border min-h-[100px]"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <div className="flex gap-2">
-                    <Button
-                      type="submit"
-                      disabled={createMutation.isPending || updateProductMutation.isPending}
-                      className="flex-1 bg-cyan-500 text-black hover:bg-cyan-400 font-bold"
-                    >
-                      {(createMutation.isPending || updateProductMutation.isPending) ? (
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                      ) : (
-                        editingId ? "بروزرسانی محصول" : "افزودن محصول"
-                      )}
-                    </Button>
-                    {editingId && (
-                      <Button 
-                        type="button" 
-                        variant="outline" 
-                        onClick={() => {
-                          setEditingId(null);
-                          form.reset();
-                        }}
-                      >
-                        انصراف
-                      </Button>
-                    )}
-                  </div>
-                </form>
-              </Form>
-            </div>
-          </div>
-
-          {/* Product List */}
-          <div className="lg:col-span-2">
-            <div className="rounded-3xl bg-card border border-border shadow-xl overflow-hidden">
-              <div className="p-6 border-b border-border bg-card/50">
-                <h2 className="text-xl font-bold text-foreground">
-                  لیست محصولات ({products?.length || 0})
+        <TabsContent value="products">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            {/* Add/Edit Product Form */}
+            <div className="lg:col-span-1">
+              <div className="sticky top-24 p-6 rounded-3xl bg-card border border-border shadow-xl">
+                <h2 className="text-xl font-bold text-foreground mb-6 flex items-center gap-2">
+                  <Plus className="w-5 h-5 text-cyan-500" />
+                  {editingId ? "ویرایش محصول" : "افزودن محصول"}
                 </h2>
-              </div>
 
-              <div className="divide-y divide-border">
-                {products?.length === 0 ? (
-                  <div className="p-8 text-center text-foreground/50">
-                    هیچ محصولی ثبت نشده است
-                  </div>
-                ) : (
-                  products?.map((product) => (
-                    <div
-                      key={product.id}
-                      className="p-4 flex items-center gap-4 hover:bg-accent/50 transition-colors"
-                    >
-                      <div className="w-16 h-16 rounded-lg bg-background overflow-hidden shrink-0 border border-border">
-                        {product.image && (
-                          <img
-                            src={product.image}
-                            alt=""
-                            className="w-full h-full object-cover"
-                          />
+                <Form {...form}>
+                  <form
+                    onSubmit={form.handleSubmit(onSubmit)}
+                    className="space-y-4"
+                  >
+                    <FormField
+                      control={form.control}
+                      name="title"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-foreground/70">عنوان محصول</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="مثلا: اشتراک یک ماهه اسپاتیفای"
+                              {...field}
+                              className="bg-background border-border"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="price"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-foreground/70">قیمت (تومان)</FormLabel>
+                          <FormControl>
+                            <Input
+                              type="number"
+                              placeholder="0"
+                              {...field}
+                              className="bg-background border-border"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="image"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-foreground/70">لینک تصویر</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="https://..."
+                              value={field.value || ""}
+                              onChange={field.onChange}
+                              className="bg-background border-border ltr-input text-left"
+                              dir="ltr"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="description"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-foreground/70">توضیحات</FormLabel>
+                          <FormControl>
+                            <Textarea
+                              placeholder="ویژگی‌های محصول..."
+                              {...field}
+                              className="bg-background border-border min-h-[100px]"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <div className="flex gap-2">
+                      <Button
+                        type="submit"
+                        disabled={createMutation.isPending || updateProductMutation.isPending}
+                        className="flex-1 bg-cyan-500 text-black hover:bg-cyan-400 font-bold"
+                      >
+                        {(createMutation.isPending || updateProductMutation.isPending) ? (
+                          <Loader2 className="w-4 h-4 animate-spin" />
+                        ) : (
+                          editingId ? "بروزرسانی محصول" : "افزودن محصول"
                         )}
-                      </div>
+                      </Button>
+                      {editingId && (
+                        <Button 
+                          type="button" 
+                          variant="outline" 
+                          onClick={() => {
+                            setEditingId(null);
+                            form.reset();
+                          }}
+                        >
+                          انصراف
+                        </Button>
+                      )}
+                    </div>
+                  </form>
+                </Form>
+              </div>
+            </div>
 
-                      <div className="flex-1 min-w-0 text-right">
-                        <h3 className="font-bold text-foreground truncate">
-                          {product.title}
-                        </h3>
-                        <div className="text-cyan-500 text-sm">
-                          {formatCurrency(product.price)} تومان
+            {/* Product List */}
+            <div className="lg:col-span-2">
+              <div className="rounded-3xl bg-card border border-border shadow-xl overflow-hidden">
+                <div className="p-6 border-b border-border bg-card/50">
+                  <h2 className="text-xl font-bold text-foreground">
+                    لیست محصولات ({products?.length || 0})
+                  </h2>
+                </div>
+
+                <div className="divide-y divide-border">
+                  {products?.length === 0 ? (
+                    <div className="p-8 text-center text-foreground/50">
+                      هیچ محصولی ثبت نشده است
+                    </div>
+                  ) : (
+                    products?.map((product) => (
+                      <div
+                        key={product.id}
+                        className="p-4 flex items-center gap-4 hover:bg-accent/50 transition-colors"
+                      >
+                        <div className="w-16 h-16 rounded-lg bg-background overflow-hidden shrink-0 border border-border">
+                          {product.image && (
+                            <img
+                              src={product.image}
+                              alt=""
+                              className="w-full h-full object-cover"
+                            />
+                          )}
+                        </div>
+
+                        <div className="flex-1 min-w-0 text-right">
+                          <h3 className="font-bold text-foreground truncate">
+                            {product.title}
+                          </h3>
+                          <div className="text-cyan-500 text-sm">
+                            {formatCurrency(product.price)} تومان
+                          </div>
+                        </div>
+
+                        <div className="flex items-center gap-2">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => startEdit(product)}
+                            className="text-foreground/50 hover:text-cyan-500 hover:bg-cyan-500/10"
+                          >
+                            <Pencil className="w-4 h-4" />
+                          </Button>
+
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            disabled={deleteMutation.isPending}
+                            onClick={() => {
+                              if (confirm("آیا از حذف این محصول اطمینان دارید؟")) {
+                                const promise = new Promise((resolve, reject) => {
+                                  deleteMutation.mutate(product.id, {
+                                    onSuccess: () => resolve(true),
+                                    onError: (err) => reject(err),
+                                  });
+                                });
+
+                                toast.promise(promise, {
+                                  loading: "در حال حذف...",
+                                  success: "محصول حذف شد",
+                                  error: "خطا در حذف محصول",
+                                });
+                              }
+                            }}
+                            className="text-foreground/50 hover:text-red-500 hover:bg-red-500/10"
+                          >
+                            {deleteMutation.isPending ? (
+                              <Loader2 className="w-4 h-4 animate-spin" />
+                            ) : (
+                              <Trash2 className="w-5 h-5" />
+                            )}
+                          </Button>
                         </div>
                       </div>
-
-                      <div className="flex items-center gap-2">
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          onClick={() => startEdit(product)}
-                          className="text-foreground/50 hover:text-cyan-500 hover:bg-cyan-500/10"
-                        >
-                          <Pencil className="w-4 h-4" />
-                        </Button>
-
-                        <Button
-                          variant="ghost"
-                          size="icon"
-                          disabled={deleteMutation.isPending}
-                          onClick={() => {
-                            if (confirm("آیا از حذف این محصول اطمینان دارید؟")) {
-                              const promise = new Promise((resolve, reject) => {
-                                deleteMutation.mutate(product.id, {
-                                  onSuccess: () => resolve(true),
-                                  onError: (err) => reject(err),
-                                });
-                              });
-
-                              toast.promise(promise, {
-                                loading: "در حال حذف...",
-                                success: "محصول حذف شد",
-                                error: "خطا در حذف محصول",
-                              });
-                            }
-                          }}
-                          className="text-foreground/50 hover:text-red-500 hover:bg-red-500/10"
-                        >
-                          {deleteMutation.isPending ? (
-                            <Loader2 className="w-4 h-4 animate-spin" />
-                          ) : (
-                            <Trash2 className="w-5 h-5" />
-                          )}
-                        </Button>
-                      </div>
-                    </div>
-                  ))
-                )}
+                    ))
+                  )}
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </div>
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

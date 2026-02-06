@@ -8,32 +8,32 @@
   --font-sans: 'Vazirmatn', sans-serif;
   
   /* Light Theme Palette */
-  --background: 210 40% 98%;     /* #f8fafc */
+  --background: 0 0% 100%;       /* Pure white */
   --foreground: 222 47% 11%;     /* #0f172a */
   
-  --card: 0 0% 100%;            /* #ffffff */
+  --card: 210 40% 98%;           /* Light gray for elevation contrast */
   --card-foreground: 222 47% 11%;
   
   --popover: 0 0% 100%;
   --popover-foreground: 222 47% 11%;
   
   --primary: 189 94% 43%;        /* #06b6d4 Cyan-500 */
-  --primary-foreground: 210 40% 98%;
+  --primary-foreground: 0 0% 100%;
   
   --secondary: 210 40% 96.1%;
   --secondary-foreground: 222 47% 11.2%;
   
   --muted: 210 40% 96.1%;
-  --muted-foreground: 215.4 16.3% 46.9%;
+  --muted-foreground: 215.4 16.3% 44%; /* Slightly darker for better contrast */
   
-  --accent: 189 94% 43%;
+  --accent: 210 40% 93%;         /* Subtle accent for hover */
   --accent-foreground: 222 47% 11%;
   
   --destructive: 0 84.2% 60.2%;
   --destructive-foreground: 210 40% 98%;
 
-  --border: 214.3 31.8% 91.4%;
-  --input: 214.3 31.8% 91.4%;
+  --border: 214.3 31.8% 88%;     /* Darker border for visibility */
+  --input: 214.3 31.8% 88%;
   --ring: 189 94% 43%;
   
   --radius: 0.75rem;
