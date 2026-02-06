@@ -29,7 +29,23 @@ export async function registerRoutes(
     }
   });
 
-  app.delete(api.products.delete.path, async (req, res) => {
+  app.patch("/api/products/:id", async (req, res) => {
+    try {
+      const input = api.products.create.input.partial().parse(req.body);
+      const product = await storage.updateProduct(Number(req.params.id), input);
+      if (!product) return res.status(404).json({ message: "Product not found" });
+      res.json(product);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({
+          message: err.errors[0].message,
+        });
+      }
+      throw err;
+    }
+  });
+
+  app.delete("/api/products/:id", async (req, res) => {
     await storage.deleteProduct(Number(req.params.id));
     res.status(204).send();
   });
