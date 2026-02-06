@@ -238,6 +238,7 @@ function AnnouncementManager() {
                     <Textarea
                       placeholder="متن اعلان..."
                       {...field}
+                      value={field.value ?? ""}
                       className="bg-background border-border min-h-[80px]"
                     />
                   </FormControl>
@@ -642,6 +643,7 @@ export default function Admin() {
                             <Textarea
                               placeholder="ویژگی‌های محصول..."
                               {...field}
+                              value={field.value ?? ""}
                               className="bg-background border-border min-h-[100px]"
                             />
                           </FormControl>
