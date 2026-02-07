@@ -14,11 +14,11 @@ export default function Cart() {
   if (cart.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] text-center">
-        <div className="w-24 h-24 bg-slate-900 rounded-full flex items-center justify-center mb-6">
-          <Trash2 className="w-10 h-10 text-slate-600" />
+        <div className="w-24 h-24 bg-card rounded-full flex items-center justify-center mb-6">
+          <Trash2 className="w-10 h-10 text-muted-foreground/30" />
         </div>
-        <h2 className="text-2xl font-bold text-white mb-4">سبد خرید شما خالی است</h2>
-        <p className="text-slate-400 mb-8 max-w-sm">
+        <h2 className="text-2xl font-bold text-foreground mb-4">سبد خرید شما خالی است</h2>
+        <p className="text-muted-foreground mb-8 max-w-sm">
           به نظر می‌رسد هنوز محصولی انتخاب نکرده‌اید. به فروشگاه بروید و بهترین‌ها را انتخاب کنید.
         </p>
         <Link href="/shop">
@@ -34,19 +34,19 @@ export default function Cart() {
     <div className="py-12 max-w-4xl mx-auto">
       <div className="flex items-center gap-4 mb-8">
         <Link href="/shop">
-          <Button variant="ghost" size="icon" className="rounded-full hover:bg-slate-800">
+          <Button variant="ghost" size="icon" className="rounded-full">
             <ArrowRight className="w-5 h-5" />
           </Button>
         </Link>
-        <h1 className="text-3xl font-black text-white">سبد خرید</h1>
+        <h1 className="text-3xl font-black text-foreground">سبد خرید</h1>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Cart Items */}
         <div className="lg:col-span-2 space-y-4">
           {cart.map((item) => (
-            <div key={item.id} className="flex items-center gap-4 p-4 rounded-2xl bg-slate-900/50 border border-slate-800">
-              <div className="w-20 h-20 rounded-xl overflow-hidden bg-slate-950 shrink-0">
+            <div key={item.id} className="flex items-center gap-4 p-4 rounded-2xl bg-card border border-border shadow-sm">
+              <div className="w-20 h-20 rounded-xl overflow-hidden bg-muted shrink-0">
                 <img 
                   src={item.image || ""} 
                   alt={item.title} 
@@ -55,23 +55,23 @@ export default function Cart() {
               </div>
               
               <div className="flex-1 min-w-0">
-                <h3 className="font-bold text-white truncate mb-1">{item.title}</h3>
-                <div className="text-cyan-400 font-medium text-sm">
+                <h3 className="font-bold text-foreground truncate mb-1">{item.title}</h3>
+                <div className="text-cyan-500 font-medium text-sm">
                   {formatCurrency(item.price)} تومان
                 </div>
               </div>
 
-              <div className="flex items-center gap-3 bg-slate-950 rounded-xl p-1 border border-slate-800">
+              <div className="flex items-center gap-3 bg-background rounded-xl p-1 border border-border">
                 <button 
                   onClick={() => updateQty(item.id, 1)}
-                  className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition-colors"
+                  className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-accent text-muted-foreground hover:text-foreground transition-colors"
                 >
                   <Plus className="w-4 h-4" />
                 </button>
-                <span className="w-4 text-center font-bold text-white text-sm">{item.q}</span>
+                <span className="w-4 text-center font-bold text-foreground text-sm">{item.q}</span>
                 <button 
                   onClick={() => updateQty(item.id, -1)}
-                  className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-slate-800 text-slate-400 hover:text-white transition-colors"
+                  className="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-accent text-muted-foreground hover:text-foreground transition-colors"
                 >
                   <Minus className="w-4 h-4" />
                 </button>
@@ -89,24 +89,24 @@ export default function Cart() {
 
         {/* Summary Card */}
         <div className="lg:col-span-1">
-          <div className="sticky top-24 p-6 rounded-3xl bg-slate-900 border border-slate-800">
-            <h3 className="text-lg font-bold text-white mb-6">خلاصه سفارش</h3>
+          <div className="sticky top-24 p-6 rounded-3xl bg-card border border-border shadow-md">
+            <h3 className="text-lg font-bold text-foreground mb-6">خلاصه سفارش</h3>
             
             <div className="space-y-3 mb-6">
-              <div className="flex justify-between text-slate-400">
+              <div className="flex justify-between text-muted-foreground">
                 <span>تعداد اقلام</span>
                 <span>{cart.reduce((a, b) => a + b.q, 0)} عدد</span>
               </div>
-              <div className="flex justify-between text-slate-400">
+              <div className="flex justify-between text-muted-foreground">
                 <span>تخفیف</span>
                 <span className="text-cyan-500">0 تومان</span>
               </div>
-              <div className="w-full h-px bg-slate-800 my-4" />
+              <div className="w-full h-px bg-border my-4" />
               <div className="flex justify-between items-end">
-                <span className="font-bold text-white">مبلغ قابل پرداخت</span>
+                <span className="font-bold text-foreground">مبلغ قابل پرداخت</span>
                 <div className="text-right">
-                  <span className="text-2xl font-black text-cyan-400 block">{formatCurrency(total)}</span>
-                  <span className="text-xs text-slate-500">تومان</span>
+                  <span className="text-2xl font-black text-cyan-500 block">{formatCurrency(total)}</span>
+                  <span className="text-xs text-muted-foreground">تومان</span>
                 </div>
               </div>
             </div>
@@ -124,10 +124,10 @@ export default function Cart() {
 
       {/* Checkout Modal */}
       <Dialog open={showCheckout} onOpenChange={setShowCheckout}>
-        <DialogContent className="sm:max-w-md bg-slate-900 border-slate-800">
+        <DialogContent className="sm:max-w-md bg-card border-border">
           <DialogHeader>
-            <DialogTitle className="text-2xl font-black text-center text-white mb-2">نهایی کردن سفارش</DialogTitle>
-            <DialogDescription className="text-center text-slate-400 leading-relaxed">
+            <DialogTitle className="text-2xl font-black text-center text-foreground mb-2">نهایی کردن سفارش</DialogTitle>
+            <DialogDescription className="text-center text-muted-foreground leading-relaxed">
               برای تکمیل خرید و دریافت آنی اکانت، به درگاه امن تلگرام ما هدایت می‌شوید. پشتیبانی ما ۲۴ ساعته در کنار شماست.
             </DialogDescription>
           </DialogHeader>
@@ -143,9 +143,9 @@ export default function Cart() {
                   duration: 4000,
                   style: {
                     borderRadius: '12px',
-                    background: '#0f172a',
-                    color: '#fff',
-                    border: '1px solid #1e293b'
+                    background: 'hsl(var(--card))',
+                    color: 'hsl(var(--card-foreground))',
+                    border: '1px solid hsl(var(--border))'
                   }
                 });
               }}
@@ -156,7 +156,7 @@ export default function Cart() {
                 ورود به تلگرام
               </Button>
             </a>
-            <Button variant="ghost" onClick={() => setShowCheckout(false)} className="text-slate-400">
+            <Button variant="ghost" onClick={() => setShowCheckout(false)} className="text-muted-foreground">
               انصراف
             </Button>
           </div>

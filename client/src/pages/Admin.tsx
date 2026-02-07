@@ -466,11 +466,23 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 // Main Admin Component
 export default function Admin() {
   const queryClient = useQueryClient();
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(() => {
+    return localStorage.getItem("adminAuthenticated") === "true";
+  });
   const [editingId, setEditingId] = useState<number | null>(null);
   const { data: products } = useProducts();
   const createMutation = useCreateProduct();
   const deleteMutation = useDeleteProduct();
+
+  const handleLogin = () => {
+    setIsAuthenticated(true);
+    localStorage.setItem("adminAuthenticated", "true");
+  };
+
+  const handleLogout = () => {
+    setIsAuthenticated(false);
+    localStorage.removeItem("adminAuthenticated");
+  };
 
   const updateProductMutation = useMutation({
     mutationFn: async ({ id, data }: { id: number; data: any }) => {
@@ -530,7 +542,7 @@ export default function Admin() {
   };
 
   if (!isAuthenticated) {
-    return <AdminLogin onLogin={() => setIsAuthenticated(true)} />;
+    return <AdminLogin onLogin={handleLogin} />;
   }
 
   return (
@@ -539,7 +551,7 @@ export default function Admin() {
         <h1 className="text-3xl font-black text-foreground">پنل مدیریت</h1>
         <Button
           variant="outline"
-          onClick={() => setIsAuthenticated(false)}
+          onClick={handleLogout}
           className="border-destructive/20 text-destructive hover:bg-destructive/10 hover:text-destructive rounded-xl"
         >
           <LogOut className="w-4 h-4 ml-2" />

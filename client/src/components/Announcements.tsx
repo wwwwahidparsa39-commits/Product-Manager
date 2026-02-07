@@ -46,7 +46,7 @@ export function Announcements() {
             alt={current.title}
             className="w-full h-full object-cover transition-transform duration-700 hover:scale-110"
           />
-          <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-l from-card via-transparent to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t md:bg-gradient-to-l from-card/90 via-card/20 to-transparent" />
         </div>
 
         {/* Content Section */}
@@ -55,7 +55,7 @@ export function Announcements() {
             {current.title}
           </h2>
           {current.description && (
-            <p className="text-foreground/70 mb-6 leading-relaxed">
+            <p className="text-muted-foreground mb-6 leading-relaxed">
               {current.description}
             </p>
           )}
@@ -81,7 +81,7 @@ export function Announcements() {
                 onClick={() => setCurrentIndex(i)}
                 className={cn(
                   "w-2 h-2 rounded-full transition-all",
-                  i === currentIndex ? "bg-cyan-500 w-6" : "bg-slate-700 hover:bg-slate-600"
+                  i === currentIndex ? "bg-cyan-500 w-6" : "bg-muted-foreground/30 hover:bg-muted-foreground/50"
                 )}
               />
             ))}
@@ -91,7 +91,7 @@ export function Announcements() {
             variant="ghost" 
             size="icon" 
             onClick={prev}
-            className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-black/20 backdrop-blur-sm text-white hover:bg-black/40"
+            className="absolute left-2 top-1/2 -translate-y-1/2 rounded-full bg-background/20 backdrop-blur-sm text-foreground hover:bg-background/40"
           >
             <ChevronLeft className="w-6 h-6" />
           </Button>
@@ -99,7 +99,7 @@ export function Announcements() {
             variant="ghost" 
             size="icon" 
             onClick={next}
-            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-black/20 backdrop-blur-sm text-white hover:bg-black/40"
+            className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-background/20 backdrop-blur-sm text-foreground hover:bg-background/40"
           >
             <ChevronRight className="w-6 h-6" />
           </Button>

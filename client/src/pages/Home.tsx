@@ -16,17 +16,17 @@ export default function Home() {
       </div>
 
       {/* Hero Badge */}
-      <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-card/50 border border-border text-cyan-500 text-sm font-medium mb-8 animate-float shadow-lg">
+      <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-card border border-border text-cyan-500 text-sm font-medium mb-8 animate-float shadow-lg">
         <Star className="w-4 h-4 fill-cyan-500/20" />
         <span>معتبرترین فروشگاه اکانت‌های پرمیوم</span>
       </div>
 
       {/* Hero Title */}
-      <h1 className="text-5xl md:text-7xl font-black tracking-tight mb-8">
-        اشتراک‌های <span className="text-cyan-400 text-glow inline-block hover:scale-105 transition-transform duration-300">هوشمند</span> دیجیتال
+      <h1 className="text-5xl md:text-7xl font-black tracking-tight mb-8 text-foreground">
+        اشتراک‌های <span className="text-cyan-500 text-glow inline-block hover:scale-105 transition-transform duration-300">هوشمند</span> دیجیتال
       </h1>
 
-      <p className="text-lg md:text-xl text-slate-400 max-w-2xl mb-12 leading-relaxed">
+      <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mb-12 leading-relaxed">
         دسترسی نامحدود به دنیای دیجیتال با بهترین قیمت و ضمانت بازگشت وجه. 
         تحویل آنی و پشتیبانی ۲۴ ساعته در پرمیوم لند.
       </p>
@@ -40,7 +40,7 @@ export default function Home() {
           </Button>
         </Link>
         <Link href="/admin">
-          <Button size="lg" variant="outline" className="w-full sm:w-auto text-lg h-14 rounded-2xl border-slate-700 hover:bg-slate-800 hover:text-white hover:border-slate-600 transition-all">
+          <Button size="lg" variant="outline" className="w-full sm:w-auto text-lg h-14 rounded-2xl border-border bg-background hover:bg-accent transition-all">
             پنل مدیریت
           </Button>
         </Link>
@@ -53,12 +53,12 @@ export default function Home() {
           { icon: ShieldCheck, title: "ضمانت کامل", desc: "گارانتی تا آخرین روز اشتراک" },
           { icon: Star, title: "کیفیت اصلی", desc: "اکانت‌های قانونی و اورجینال" },
         ].map((item, i) => (
-          <div key={i} className="flex flex-col items-center p-6 rounded-3xl bg-slate-900/30 border border-slate-800/50 hover:bg-slate-900/60 hover:border-cyan-500/30 transition-all duration-300 group">
+          <div key={i} className="flex flex-col items-center p-6 rounded-3xl bg-card border border-border hover:bg-accent/50 transition-all duration-300 group">
             <div className="w-14 h-14 rounded-2xl bg-cyan-500/10 flex items-center justify-center mb-4 group-hover:scale-110 transition-transform duration-300">
-              <item.icon className="w-7 h-7 text-cyan-400" />
+              <item.icon className="w-7 h-7 text-cyan-500" />
             </div>
-            <h3 className="text-lg font-bold text-white mb-2">{item.title}</h3>
-            <p className="text-slate-500 text-sm">{item.desc}</p>
+            <h3 className="text-lg font-bold text-foreground mb-2">{item.title}</h3>
+            <p className="text-muted-foreground text-sm">{item.desc}</p>
           </div>
         ))}
       </div>

@@ -31,7 +31,7 @@ export function Header({ cartCount }: HeaderProps) {
           "relative px-4 py-2 font-medium transition-colors duration-200 rounded-lg group",
           isActive 
             ? "text-cyan-400 bg-cyan-400/10" 
-            : "text-slate-400 hover:text-cyan-400 hover:bg-cyan-950/30",
+            : "text-muted-foreground hover:text-cyan-400 hover:bg-cyan-500/10",
           mobile && "w-full text-right"
         )}
       >
@@ -44,17 +44,17 @@ export function Header({ cartCount }: HeaderProps) {
   };
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-cyan-900/20 bg-background/80 backdrop-blur-xl transition-colors duration-300">
+    <header className="sticky top-0 z-50 w-full border-b border-border bg-background/80 backdrop-blur-xl transition-colors duration-300">
       <div className="container mx-auto px-4 h-20 flex items-center justify-between">
         {/* Mobile Menu */}
         <div className="flex items-center gap-2 md:hidden">
           <Sheet>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="text-slate-400">
+              <Button variant="ghost" size="icon" className="text-muted-foreground">
                 <Menu className="w-6 h-6" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="w-[300px] border-l-cyan-900/50 bg-slate-950">
+            <SheetContent side="right" className="w-[300px] border-l border-border bg-card">
               <div className="flex flex-col gap-4 mt-8">
                 {navLinks.map((link) => (
                   <NavItem key={link.href} item={link} mobile />
